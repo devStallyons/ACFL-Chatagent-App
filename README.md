@@ -59,8 +59,12 @@ your own token and forwards the call to the Colorfly agent API with:
 | `POST /v1/confirmations/{confirmationId}` | same path |
 | `GET /v1/files/{fileId}` | same path |
 
-Pass the agent's status codes and JSON error bodies (`{"error":{"code","message"}}`) through unchanged; answer 401 when
-your own token is not valid.
+Pass the agent's status codes, JSON error bodies (`{"error":{"code","message"}}`) and `Retry-After` through unchanged,
+with one exception: when the agent answers 401 (your tenant secret is wrong), answer 502, because the widget treats any 401
+as the user being signed out. Answer 401 only when your own token is not valid.
+
+The full rules (headers, role mapping, streaming without buffering, timeouts, limits, logging, a test checklist) are in
+[docs/backend-proxy-spec.md](docs/backend-proxy-spec.md).
 
 ## What the widget shows
 
