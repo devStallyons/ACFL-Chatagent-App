@@ -44,6 +44,12 @@ android {
             buildConfigField("String", "DEV_TENANT", javaString(dev("colorfly.dev.tenant")))
             buildConfigField("String", "DEV_EMAIL", javaString(dev("colorfly.dev.email")))
             buildConfigField("String", "DEV_PASSWORD", javaString(dev("colorfly.dev.password")))
+            // Without a login above, the chat button asks which user to chat as (role picker). The phone on USB
+            // reaches the localhost-only web test client with "adb reverse tcp:8300 tcp:8300"; only that route lets a
+            // tester choose the user (the LAN dev server on 5173 accepts only a sign-in).
+            buildConfigField("String", "DEV_PICKER_SERVER", javaString(dev("colorfly.dev.pickerServer", "http://localhost:8300")))
+            // Users the picker offers, "ROLE:USER_CODE,ROLE:USER_CODE"; real client codes, so only in local.properties.
+            buildConfigField("String", "DEV_USERS", javaString(dev("colorfly.dev.users")))
         }
         release {
             isMinifyEnabled = false
@@ -51,6 +57,8 @@ android {
             buildConfigField("String", "DEV_TENANT", "\"\"")
             buildConfigField("String", "DEV_EMAIL", "\"\"")
             buildConfigField("String", "DEV_PASSWORD", "\"\"")
+            buildConfigField("String", "DEV_PICKER_SERVER", "\"\"")
+            buildConfigField("String", "DEV_USERS", "\"\"")
         }
     }
 
@@ -63,6 +71,9 @@ android {
 dependencies {
     implementation(project(":colorfly-chat"))
     implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("androidx.core:core-splashscreen:1.0.1")
 
     testImplementation("junit:junit:4.13.2")
+    // The real org.json: the one in android.jar is only stubs on the JVM.
+    testImplementation("org.json:json:20240303")
 }

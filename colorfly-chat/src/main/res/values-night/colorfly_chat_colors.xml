@@ -2,16 +2,17 @@
 <resources>
     <color name="colorfly_chat_accent">#6366F1</color>
     <color name="colorfly_chat_on_accent">#FFFFFF</color>
-    <color name="colorfly_chat_bg">#18181B</color>
-    <color name="colorfly_chat_surface">#27272A</color>
-    <color name="colorfly_chat_border">#3F3F46</color>
-    <color name="colorfly_chat_text">#F4F4F5</color>
-    <color name="colorfly_chat_muted">#A1A1AA</color>
+    <color name="colorfly_chat_canvas">#0E0E11</color>
+    <color name="colorfly_chat_bg">#18181C</color>
+    <color name="colorfly_chat_surface">#222228</color>
+    <color name="colorfly_chat_border">#2C2C33</color>
+    <color name="colorfly_chat_text">#F3F3F6</color>
+    <color name="colorfly_chat_muted">#A1A1AB</color>
     <color name="colorfly_chat_warning">#FCD34D</color>
     <color name="colorfly_chat_warning_bg">#2B2112</color>
     <color name="colorfly_chat_error">#FCA5A5</color>
     <color name="colorfly_chat_error_bg">#2C1719</color>
-    <color name="colorfly_chat_accent_soft">#26244A</color>
-    <color name="colorfly_chat_stripe">#1F1F23</color>
-    <color name="colorfly_chat_disabled">#3F3F46</color>
+    <color name="colorfly_chat_accent_soft">#24244A</color>
+    <color name="colorfly_chat_stripe">#1C1C21</color>
+    <color name="colorfly_chat_disabled">#3A3A42</color>
 </resources>

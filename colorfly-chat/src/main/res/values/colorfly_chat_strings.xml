@@ -34,4 +34,8 @@
     <string name="colorfly_chat_nothing_heard">Nothing was heard. Try again, closer to the microphone.</string>
     <string name="colorfly_chat_low_confidence">Check the text before sending: it may not be what you said.</string>
     <string name="colorfly_chat_voice_failed">The question could not be turned into text. Try again or type it.</string>
+    <string name="colorfly_chat_how_read">How the question was read. Tap for details.</string>
+    <string name="colorfly_chat_latest">Go to the latest message</string>
+    <string name="colorfly_chat_close">Close the chat</string>
+    <string name="colorfly_chat_try_asking">Try asking</string>
 </resources>

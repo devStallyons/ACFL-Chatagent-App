@@ -66,11 +66,12 @@ public final class ColorflyChat {
         boolean voice = true;
 
         /**
-         * @param baseUrl your backend's address for the widget, e.g. https://api.example.com/colorfly (https only)
+         * @param baseUrl your backend's address for the widget, e.g. https://api.example.com/colorfly (https only;
+         *                plain http only for localhost, for development over USB)
          * @param auth    the signed-in user's headers for your backend
          */
         public Config(String baseUrl, Auth auth) {
-            if (baseUrl == null || !baseUrl.startsWith("https://")) {
+            if (!secure(baseUrl)) {
                 throw new IllegalArgumentException("baseUrl must be an https address");
             }
             if (auth == null) {
@@ -78,6 +79,22 @@ public final class ColorflyChat {
             }
             this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
             this.auth = auth;
+        }
+
+        private static boolean secure(String baseUrl) {
+            if (baseUrl == null) {
+                return false;
+            }
+            if (baseUrl.startsWith("https://")) {
+                return true;
+            }
+            try {
+                java.net.URI uri = new java.net.URI(baseUrl);
+                return "http".equals(uri.getScheme()) && uri.getUserInfo() == null
+                        && ("localhost".equals(uri.getHost()) || "127.0.0.1".equals(uri.getHost()));
+            } catch (java.net.URISyntaxException e) {
+                return false;
+            }
         }
 
         /** The title of the chat screen. */

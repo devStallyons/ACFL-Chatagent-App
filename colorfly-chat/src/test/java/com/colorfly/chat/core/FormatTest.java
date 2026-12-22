@@ -78,4 +78,26 @@ public class FormatTest {
         assertEquals("1.5 KB", Format.bytes(1536));
         assertEquals("2.0 MB", Format.bytes(2 * 1024 * 1024));
     }
+
+    @Test
+    public void splitsTheInterpretationIntoItsParts() {
+        assertEquals(java.util.List.of("Activation value from 01-Nov-2026 to 30-Nov-2026", "scope: SH area", "Defined metric"),
+                Format.parts("Activation value from 01-Nov-2026 to 30-Nov-2026 · scope: SH area ·  Defined metric "));
+        assertEquals(java.util.List.of("Net sales in November"), Format.parts("Net sales in November"));
+        assertEquals(java.util.List.of(), Format.parts("  "));
+        // A middle dot without spaces belongs to the text.
+        assertEquals(java.util.List.of("A·B", "C"), Format.parts("A·B · C"));
+    }
+
+    @Test
+    public void breaksALongHeadingAtTheSpaceNearestItsMiddle() {
+        assertEquals("Activation\nvalue (₹ Cr)", Format.twoLines("Activation value (₹ Cr)"));
+        assertEquals("Activation\nunits", Format.twoLines("Activation units"));
+        assertEquals("Total net\nsales value", Format.twoLines("Total net sales value"));
+        // Short headings and single words stay on one line.
+        assertEquals("Dealer", Format.twoLines("Dealer"));
+        assertEquals("Units sold", Format.twoLines("Units sold"));
+        assertEquals("Secondarysalesvalue", Format.twoLines("Secondarysalesvalue"));
+        assertEquals("", Format.twoLines(""));
+    }
 }

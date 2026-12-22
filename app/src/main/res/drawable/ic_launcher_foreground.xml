@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A chat bubble with three report bars: "ask about your reports". One colour, so it also serves as the themed
+     (monochrome) icon and the splash icon. The bars are holes, so the background shows through. Fits the 66 dp safe
+     zone of the 108 dp adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.2"
+        android:scaleY="1.2">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M38,32H70A8,8 0,0 1,78 40V62A8,8 0,0 1,70 70H48L38,80V70A8,8 0,0 1,30 62V40A8,8 0,0 1,38 32Z M39,51h6v10h-6z M51,45h6v16h-6z M63,39h6v22h-6z" />
+    </group>
+</vector>

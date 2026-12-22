@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Flat look: one indigo accent, grey neutrals. -->
+    <!-- Flat look: one indigo accent, grey neutrals. The page (canvas) is a light grey; answers sit on white cards. -->
     <color name="colorfly_chat_accent">#4F46E5</color>
     <color name="colorfly_chat_on_accent">#FFFFFF</color>
+    <color name="colorfly_chat_canvas">#F6F6F8</color>
     <color name="colorfly_chat_bg">#FFFFFF</color>
-    <color name="colorfly_chat_surface">#F4F4F5</color>
-    <color name="colorfly_chat_border">#E4E4E7</color>
-    <color name="colorfly_chat_text">#18181B</color>
-    <color name="colorfly_chat_muted">#71717A</color>
+    <color name="colorfly_chat_surface">#F3F3F6</color>
+    <color name="colorfly_chat_border">#E6E6EB</color>
+    <color name="colorfly_chat_text">#111116</color>
+    <color name="colorfly_chat_muted">#6B6B76</color>
     <color name="colorfly_chat_warning">#92400E</color>
     <color name="colorfly_chat_warning_bg">#FEF3C7</color>
     <color name="colorfly_chat_error">#B91C1C</color>
     <color name="colorfly_chat_error_bg">#FEE2E2</color>
-    <color name="colorfly_chat_accent_soft">#EEF2FF</color>
-    <color name="colorfly_chat_stripe">#FAFAFA</color>
-    <color name="colorfly_chat_disabled">#D4D4D8</color>
+    <color name="colorfly_chat_accent_soft">#EEF0FF</color>
+    <color name="colorfly_chat_stripe">#FAFAFB</color>
+    <color name="colorfly_chat_disabled">#D4D4DA</color>
 </resources>

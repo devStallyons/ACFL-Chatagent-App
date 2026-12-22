@@ -9,8 +9,6 @@ import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.MimeTypeMap;
@@ -52,6 +50,9 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
     private ImageButton mic;
     private Drawable micBackground;
     private TextView note;
+    private ImageButton latest;
+    /** Messages already on screen once; newer ones fade in. */
+    private int shown;
 
     private static final int MIC_REQUEST = 7301;
     private VoiceRecorder recorder;
@@ -77,14 +78,14 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
         }
 
         setContentView(R.layout.colorfly_chat_activity);
-        setSupportActionBar(findViewById(R.id.colorfly_chat_toolbar));
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setTitle(store.config().title);
-            getSupportActionBar().setSubtitle(store.config().subtitle);
-        }
         // Android 15+ draws the app behind the status bar, the gesture bar and the keyboard: keep clear of them.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        // Dark status and gesture bar icons on the light page; light ones in dark mode.
+        boolean night = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        androidx.core.view.WindowInsetsControllerCompat systemBars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        systemBars.setAppearanceLightStatusBars(!night);
+        systemBars.setAppearanceLightNavigationBars(!night);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.colorfly_chat_root), (root, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets keyboard = insets.getInsets(WindowInsetsCompat.Type.ime());
@@ -93,11 +94,13 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
         });
 
         views = new BlockViews(this, this);
+        header();
         messagesScroll = findViewById(R.id.colorfly_chat_scroll);
         messagesView = findViewById(R.id.colorfly_chat_messages);
         input = findViewById(R.id.colorfly_chat_input);
         send = findViewById(R.id.colorfly_chat_send);
         send.setOnClickListener(v -> sendOrStop());
+        findViewById(R.id.colorfly_chat_composer).setBackground(views.round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 26));
         note = findViewById(R.id.colorfly_chat_note);
         mic = findViewById(R.id.colorfly_chat_mic);
         micBackground = mic.getBackground();
@@ -121,7 +124,13 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
             }
         });
 
+        latest = findViewById(R.id.colorfly_chat_latest);
+        latest.setBackground(views.ripple(views.round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 18)));
+        latest.setOnClickListener(v -> messagesScroll.post(() -> messagesScroll.smoothScrollTo(0, messagesView.getHeight())));
+        messagesScroll.setOnScrollChangeListener((v, x, y, oldX, oldY) -> updateLatest());
+
         store.setListener(this);
+        shown = store.messages.size(); // reopening the chat: what was there does not fade in again
         renderAll();
     }
 
@@ -150,24 +159,22 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
         }
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.colorfly_chat, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-        if (id == android.R.id.home) {
-            finish();
-            return true;
-        }
-        if (id == R.id.colorfly_chat_new) {
-            store.newChat();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
+    /** Back, the assistant's mark, the title with the host's subtitle (e.g. who is signed in), and New chat. */
+    private void header() {
+        ColorflyChat.Config config = store.config();
+        ImageButton close = findViewById(R.id.colorfly_chat_close);
+        close.setImageTintList(android.content.res.ColorStateList.valueOf(views.color(R.color.colorfly_chat_text)));
+        close.setOnClickListener(v -> finish());
+        android.widget.ImageView mark = findViewById(R.id.colorfly_chat_mark);
+        mark.setBackground(views.round(R.color.colorfly_chat_accent, 0, 10));
+        mark.setImageTintList(android.content.res.ColorStateList.valueOf(views.color(R.color.colorfly_chat_on_accent)));
+        ((TextView) findViewById(R.id.colorfly_chat_title)).setText(config.title);
+        TextView subtitle = findViewById(R.id.colorfly_chat_subtitle);
+        subtitle.setText(config.subtitle);
+        subtitle.setVisibility(config.subtitle == null || config.subtitle.isEmpty() ? View.GONE : View.VISIBLE);
+        ImageButton newChat = findViewById(R.id.colorfly_chat_new);
+        newChat.setImageTintList(android.content.res.ColorStateList.valueOf(views.color(R.color.colorfly_chat_muted)));
+        newChat.setOnClickListener(v -> store.newChat());
     }
 
     // --- conversation ---
@@ -179,42 +186,77 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
         if (store.messages.isEmpty()) {
             messagesView.addView(emptyState(), views.matchWrap());
         }
-        for (ChatStore.Message message : store.messages) {
-            addMessageView(message);
+        for (int i = 0; i < store.messages.size(); i++) {
+            View view = addMessageView(store.messages.get(i));
+            if (i >= shown) {
+                fadeIn(view);
+            }
         }
+        shown = store.messages.size();
         updateComposer();
         scrollToBottom();
     }
 
-    /** A short welcome and example questions; a tap asks one. */
+    private void fadeIn(View view) {
+        view.setAlpha(0f);
+        view.setTranslationY(views.dp(8));
+        view.animate().alpha(1f).translationY(0f).setDuration(180).start();
+    }
+
+    /** The jump-to-latest button, while the latest message is out of sight. */
+    private void updateLatest() {
+        View content = messagesScroll.getChildAt(0);
+        boolean scrollable = content != null && content.getHeight() > messagesScroll.getHeight();
+        latest.setVisibility(scrollable && !isNearBottom() ? View.VISIBLE : View.GONE);
+    }
+
+    /** A short welcome and example questions as cards; a tap asks one. */
     private View emptyState() {
         ColorflyChat.Config config = store.config();
         LinearLayout column = views.vertical();
-        column.setPadding(views.dp(8), views.dp(32), views.dp(8), views.dp(16));
+        column.setPadding(views.dp(6), views.dp(28), views.dp(6), views.dp(16));
 
-        android.widget.ImageView icon = views.icon(R.drawable.colorfly_ic_chat, 26, R.color.colorfly_chat_accent);
-        icon.setScaleType(android.widget.ImageView.ScaleType.CENTER);
-        icon.setBackground(views.round(R.color.colorfly_chat_accent_soft, 0, 28));
-        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(views.dp(56), views.dp(56));
-        iconParams.bottomMargin = views.dp(16);
-        column.addView(icon, iconParams);
+        android.widget.ImageView mark = views.icon(R.drawable.colorfly_ic_assistant, 28, R.color.colorfly_chat_on_accent);
+        mark.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        mark.setPadding(views.dp(13), views.dp(13), views.dp(13), views.dp(13));
+        mark.setBackground(views.round(R.color.colorfly_chat_accent, 0, 16));
+        LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(views.dp(56), views.dp(56));
+        markParams.bottomMargin = views.dp(20);
+        column.addView(mark, markParams);
 
-        TextView heading = views.text(config.emptyTitle, 20, R.color.colorfly_chat_text);
+        TextView heading = views.text(config.emptyTitle, 24, R.color.colorfly_chat_text);
         heading.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        heading.setLetterSpacing(-0.01f);
         column.addView(heading);
-        TextView hint = views.text(config.emptyHint, 14, R.color.colorfly_chat_muted);
-        hint.setLineSpacing(0, 1.2f);
-        hint.setPadding(0, views.dp(6), 0, views.dp(20));
+        TextView hint = views.text(config.emptyHint, 15, R.color.colorfly_chat_muted);
+        hint.setLineSpacing(0, 1.25f);
+        hint.setPadding(0, views.dp(8), 0, views.dp(28));
         column.addView(hint);
 
-        for (String question : config.suggestions) {
+        if (!config.suggestions.isEmpty()) {
+            column.addView(views.label(getString(R.string.colorfly_chat_try_asking)));
+        }
+        int[] icons = {R.drawable.colorfly_ic_trend, R.drawable.colorfly_ic_rank, R.drawable.colorfly_ic_compare, R.drawable.colorfly_ic_warning};
+        for (int i = 0; i < config.suggestions.size(); i++) {
+            String question = config.suggestions.get(i);
             LinearLayout row = views.horizontal();
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(views.ripple(views.round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 12)));
-            views.padding(row, 14, 12);
+            row.setBackground(views.ripple(views.round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 14)));
+            row.setPadding(views.dp(12), views.dp(12), views.dp(14), views.dp(12));
             row.setClickable(true);
             row.setFocusable(true);
-            row.addView(views.text(question, 14, R.color.colorfly_chat_text), views.weighted());
+
+            android.widget.ImageView icon = views.icon(icons[i % icons.length], 18, R.color.colorfly_chat_accent);
+            icon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+            icon.setPadding(views.dp(8), views.dp(8), views.dp(8), views.dp(8));
+            icon.setBackground(views.round(R.color.colorfly_chat_accent_soft, 0, 10));
+            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(views.dp(34), views.dp(34));
+            iconParams.rightMargin = views.dp(12);
+            row.addView(icon, iconParams);
+
+            TextView text = views.text(question, 14, R.color.colorfly_chat_text);
+            text.setLineSpacing(0, 1.15f);
+            row.addView(text, views.weighted());
             android.widget.ImageView arrow = views.icon(R.drawable.colorfly_ic_arrow, 16, R.color.colorfly_chat_muted);
             LinearLayout.LayoutParams arrowParams = new LinearLayout.LayoutParams(views.dp(16), views.dp(16));
             arrowParams.leftMargin = views.dp(8);
@@ -227,36 +269,37 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
         return column;
     }
 
-    private void addMessageView(ChatStore.Message message) {
+    private View addMessageView(ChatStore.Message message) {
         if (message.answer == null) {
             LinearLayout column = views.vertical();
             column.setGravity(Gravity.END);
             TextView bubble = views.text(message.userText, 15, R.color.colorfly_chat_on_accent);
             bubble.setLineSpacing(0, 1.2f);
-            bubble.setTextIsSelectable(true);
-            android.graphics.drawable.GradientDrawable shape = views.round(R.color.colorfly_chat_accent, 0, 18);
-            float r = views.dp(18);
-            float tail = views.dp(4);
+            views.selectable(bubble);
+            android.graphics.drawable.GradientDrawable shape = views.round(R.color.colorfly_chat_accent, 0, 20);
+            float r = views.dp(20);
+            float tail = views.dp(6);
             shape.setCornerRadii(new float[] {r, r, r, r, tail, tail, r, r}); // the corner near the sender is tighter
             bubble.setBackground(shape);
-            bubble.setPadding(views.dp(14), views.dp(9), views.dp(14), views.dp(9));
-            bubble.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.78));
+            bubble.setPadding(views.dp(16), views.dp(10), views.dp(16), views.dp(10));
+            bubble.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.8));
             column.addView(bubble, views.wrap());
             TextView time = views.text(message.time, 11, R.color.colorfly_chat_muted);
             time.setPadding(0, views.dp(4), views.dp(2), 0);
             column.addView(time, views.wrap());
             LinearLayout.LayoutParams params = views.matchWrap();
-            params.topMargin = views.dp(4);
-            params.bottomMargin = views.dp(14);
+            params.topMargin = views.dp(2);
+            params.bottomMargin = views.dp(12);
             messagesView.addView(column, params);
-            return;
+            return column;
         }
         AnswerView answerView = new AnswerView(views);
         LinearLayout.LayoutParams params = views.matchWrap();
-        params.bottomMargin = views.dp(18);
+        params.bottomMargin = views.dp(16);
         messagesView.addView(answerView, params);
         answerViews.put(message.answer, answerView);
         answerView.bind(message.answer, message.time, store.decisions, store.ratings);
+        return answerView;
     }
 
     /** answer is null when the whole conversation changed (a new chat). */
@@ -470,7 +513,7 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
         boolean ready = running || input.getText().toString().trim().length() > 0;
         send.setImageResource(running ? R.drawable.colorfly_ic_chat_stop : R.drawable.colorfly_ic_chat_send);
         send.setContentDescription(getString(running ? R.string.colorfly_chat_stop : R.string.colorfly_chat_send));
-        send.setBackground(views.round(ready ? R.color.colorfly_chat_accent : R.color.colorfly_chat_disabled, 0, 22));
+        send.setBackground(views.round(ready ? R.color.colorfly_chat_accent : R.color.colorfly_chat_disabled, 0, 20));
         send.setEnabled(ready);
     }
 
@@ -489,7 +532,11 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
     }
 
     private void scrollToBottom() {
-        messagesScroll.post(() -> messagesScroll.fullScroll(View.FOCUS_DOWN));
+        messagesScroll.post(() -> {
+            // Scroll without moving focus: fullScroll would focus the last selectable text and jump the keyboard.
+            messagesScroll.scrollTo(0, messagesView.getHeight());
+            updateLatest();
+        });
     }
 
     // --- actions of the answer blocks ---

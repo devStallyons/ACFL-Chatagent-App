@@ -89,14 +89,24 @@ All its resources start with `colorfly_` and it has its own theme, so it does no
 
 ## Run the sample against the Colorfly dev server
 
-The sample signs in to the Colorfly test relay itself (no screen) with a portal login from `local.properties`
-(never committed):
+This part is for the Colorfly team: it needs the Colorfly dev stack on the PC. Debug builds of the sample work in one
+of two ways, set in `local.properties` (never committed):
 
-```properties
-colorfly.dev.tenant=<tenant key>
-colorfly.dev.email=...
-colorfly.dev.password=...
-```
+- **Pick a user (role) — no login.** Only `colorfly.dev.tenant=<tenant key>`. Tapping the chat button asks which user
+  to chat as: "Continue as" the last one, a preset user of the company, or any role with a typed USER_CODE. Changing
+  the user starts a new chat. The phone reaches the localhost-only web test client over USB:
+  ```sh
+  adb reverse tcp:8300 tcp:8300   # http://localhost:8300 = testclient-web, which passes the chosen user to the relay
+  ./gradlew installDebug
+  ```
+  This works over USB only, on purpose: the Wi-Fi dev server (5173) lets nobody choose a user without signing in.
+  To offer real users of the company, add `colorfly.dev.users=SH:<USER_CODE>,SO:<USER_CODE>,…` (one per role you
+  test). They replace the relay's preset users, which may be placeholders the agent does not know ("Your user code is
+  not linked to any area").
+- **Signed in.** Also `colorfly.dev.email=...` and `colorfly.dev.password=...`: the sample signs in to the relay with
+  that portal login (no screen) and chats as that user, as below.
+
+Questions go to the real agent and its Claude model.
 
 1. On the PC (in `colorfly-aiagent`): `docker compose --profile dev --profile chat-agent up -d testclient-relay chat-agent`
 2. Phone on USB with USB debugging:
@@ -113,6 +123,6 @@ only). The widget itself trusts what the host app trusts.
 ## Tests
 
 ```sh
-./gradlew test               # event stream, answer blocks, number and date formats, sample's cookie jar
+./gradlew test               # event stream, answer blocks, formats, voice upload, sample's cookie jar and user picker
 ./gradlew assembleDebug lint
 ```

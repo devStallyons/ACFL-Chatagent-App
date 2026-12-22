@@ -4,15 +4,9 @@
         <item name="colorPrimary">@color/colorfly_chat_accent</item>
         <item name="colorPrimaryDark">@color/colorfly_chat_bg</item>
         <item name="colorAccent">@color/colorfly_chat_accent</item>
-        <item name="android:windowBackground">@color/colorfly_chat_bg</item>
+        <item name="android:windowBackground">@color/colorfly_chat_canvas</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-    </style>
-
-    <style name="ColorflyChat.ToolbarOverlay" parent="ThemeOverlay.AppCompat.ActionBar">
-        <item name="colorControlNormal">@color/colorfly_chat_text</item>
-        <item name="android:textColorPrimary">@color/colorfly_chat_text</item>
-        <item name="android:textColorSecondary">@color/colorfly_chat_muted</item>
     </style>
 
     <style name="ColorflyChat.Button.Filled" parent="Widget.AppCompat.Button">

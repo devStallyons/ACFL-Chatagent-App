@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#334F46E5">
+    <item>
+        <shape>
+            <solid android:color="@color/acfl_on_brand" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+</ripple>

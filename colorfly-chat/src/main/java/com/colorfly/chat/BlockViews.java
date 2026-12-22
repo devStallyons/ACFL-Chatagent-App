@@ -98,15 +98,43 @@ final class BlockViews {
 
     TextView body(String value) {
         TextView view = text(value, 15, R.color.colorfly_chat_text);
-        view.setLineSpacing(0, 1.25f);
+        view.setLineSpacing(0, 1.3f);
+        selectable(view);
         return view;
     }
 
+    /** A small upper-case label, e.g. above figures or example questions. */
+    TextView label(String value) {
+        TextView view = text(value.toUpperCase(java.util.Locale.getDefault()), 11, R.color.colorfly_chat_muted);
+        view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        view.setLetterSpacing(0.06f);
+        view.setPadding(0, 0, 0, dp(8));
+        return view;
+    }
+
+    /** Lets the user select part of a text to copy, without the grey focus box Android draws on keyboard focus. */
+    void selectable(TextView view) {
+        view.setTextIsSelectable(true);
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            view.setDefaultFocusHighlightEnabled(false);
+        }
+    }
+
+    /**
+     * How the agent read the question. Collapsed: what was measured and the data date, on a light card. A tap shows
+     * the rest (how words were read, the scope, the units), one per line.
+     */
     private View interpretation(Block.Interpretation interpretation) {
+        List<String> parts = Format.parts(interpretation.text());
+        String headline = parts.isEmpty() ? interpretation.text() : parts.get(0);
+        List<String> details = parts.size() > 1 ? parts.subList(1, parts.size()) : List.of();
+
+        LinearLayout card = vertical();
+        card.setBackground(ripple(round(R.color.colorfly_chat_surface, 0, 12)));
+        padding(card, 12, 10);
+
         LinearLayout row = horizontal();
         row.setGravity(Gravity.TOP);
-        row.setBackground(round(R.color.colorfly_chat_accent_soft, 0, 10));
-        padding(row, 12, 10);
         ImageView icon = icon(R.drawable.colorfly_ic_filter, 16, R.color.colorfly_chat_accent);
         LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(16), dp(16));
         iconParams.topMargin = dp(2);
@@ -114,14 +142,45 @@ final class BlockViews {
         row.addView(icon, iconParams);
 
         LinearLayout texts = vertical();
-        texts.addView(text(interpretation.text(), 14, R.color.colorfly_chat_text));
-        if (interpretation.asOf() != null) {
-            TextView asOf = text(context.getString(R.string.colorfly_chat_data_as_of, Format.when(interpretation.asOf())), 12, R.color.colorfly_chat_muted);
-            asOf.setPadding(0, dp(2), 0, 0);
-            texts.addView(asOf);
+        TextView title = text(headline, 13, R.color.colorfly_chat_text);
+        title.setLineSpacing(0, 1.15f);
+        texts.addView(title);
+        String asOf = interpretation.asOf() == null ? null
+                : context.getString(R.string.colorfly_chat_data_as_of, Format.when(interpretation.asOf()));
+        if (asOf != null) {
+            TextView date = text(asOf, 12, R.color.colorfly_chat_muted);
+            date.setPadding(0, dp(3), 0, 0);
+            texts.addView(date);
         }
+        LinearLayout more = vertical();
+        more.setVisibility(View.GONE);
+        more.setPadding(0, dp(6), 0, 0);
+        for (String detail : details) {
+            TextView line = text("\u2022  " + detail, 12, R.color.colorfly_chat_muted);
+            line.setLineSpacing(0, 1.15f);
+            line.setPadding(0, dp(2), 0, 0);
+            more.addView(line);
+        }
+        texts.addView(more);
         row.addView(texts, weighted());
-        return row;
+
+        if (!details.isEmpty()) {
+            ImageView chevron = icon(R.drawable.colorfly_ic_chevron, 18, R.color.colorfly_chat_muted);
+            LinearLayout.LayoutParams chevronParams = new LinearLayout.LayoutParams(dp(18), dp(18));
+            chevronParams.leftMargin = dp(8);
+            chevronParams.topMargin = dp(1);
+            row.addView(chevron, chevronParams);
+            card.setClickable(true);
+            card.setFocusable(true);
+            card.setContentDescription(context.getString(R.string.colorfly_chat_how_read));
+            card.setOnClickListener(v -> {
+                boolean open = more.getVisibility() != View.VISIBLE;
+                more.setVisibility(open ? View.VISIBLE : View.GONE);
+                chevron.animate().rotation(open ? 180f : 0f).setDuration(150).start();
+            });
+        }
+        card.addView(row);
+        return card;
     }
 
     private View figures(Block.Figures figures) {
@@ -144,15 +203,18 @@ final class BlockViews {
 
     private View figure(Block.Figure figure) {
         LinearLayout card = vertical();
-        card.setBackground(round(R.color.colorfly_chat_surface, R.color.colorfly_chat_border, 12));
+        card.setBackground(round(R.color.colorfly_chat_surface, 0, 12));
         padding(card, 14, 12);
-        TextView label = text(figure.label(), 12, R.color.colorfly_chat_muted);
+        TextView label = label(figure.label());
+        label.setPadding(0, 0, 0, 0);
         label.setMaxLines(2);
         label.setEllipsize(TextUtils.TruncateAt.END);
         card.addView(label);
-        TextView value = text(figure.value(), 22, R.color.colorfly_chat_text);
+        TextView value = text(figure.value(), 24, R.color.colorfly_chat_text);
         value.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        value.setPadding(0, dp(4), 0, 0);
+        value.setFontFeatureSettings("tnum");
+        value.setLetterSpacing(-0.01f);
+        value.setPadding(0, dp(6), 0, 0);
         card.addView(value);
         return card;
     }
@@ -174,11 +236,15 @@ final class BlockViews {
             column.addView(caption);
         }
         TableLayout grid = new TableLayout(context);
+        grid.setDividerDrawable(ContextCompat.getDrawable(context, R.drawable.colorfly_chat_divider));
+        grid.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
         grid.addView(row(table.columns(), table.numeric(), true, false));
         for (int r = 0; r < table.rows().size(); r++) {
-            grid.addView(row(table.rows().get(r), table.numeric(), false, r % 2 == 1));
+            grid.addView(row(table.rows().get(r), table.numeric(), false, false));
         }
+        grid.setStretchAllColumns(true); // a narrow table still fills the card
         HorizontalScrollView scroll = new HorizontalScrollView(context);
+        scroll.setFillViewport(true);
         scroll.setHorizontalScrollBarEnabled(false);
         // A soft fade at the edge shows there are more columns to the side.
         scroll.setHorizontalFadingEdgeEnabled(true);
@@ -186,8 +252,8 @@ final class BlockViews {
         scroll.addView(grid);
 
         LinearLayout frame = vertical();
-        frame.setBackground(round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 10));
-        clip(frame, 10);
+        frame.setBackground(round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 12));
+        clip(frame, 12);
         frame.setPadding(dp(1), dp(1), dp(1), dp(1));
         frame.addView(scroll);
         column.addView(frame);
@@ -202,26 +268,33 @@ final class BlockViews {
             row.setBackgroundColor(color(R.color.colorfly_chat_stripe));
         }
         for (int i = 0; i < cells.size(); i++) {
-            TextView cell = text(cells.get(i), header ? 12 : 13, header ? R.color.colorfly_chat_muted : R.color.colorfly_chat_text);
-            if (header) {
-                cell.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            TextView cell = header ? label(Format.twoLines(cells.get(i))) : text(cells.get(i), 13, R.color.colorfly_chat_text);
+            if (!header && i == 0 && isRank(cells.get(i))) {
+                cell.setTextColor(color(R.color.colorfly_chat_muted)); // a rank column stays quiet
             }
             boolean number = i < numeric.length && numeric[i];
             cell.setGravity(number ? Gravity.END : Gravity.START);
             if (number) {
                 cell.setFontFeatureSettings("tnum"); // digits line up
             }
+            // Long headings go on two lines (Format.twoLines), so a phone shows three or four columns without scrolling.
             cell.setMaxWidth(dp(220));
-            cell.setPadding(dp(12), dp(header ? 8 : 9), dp(12), dp(header ? 8 : 9));
+            if (header) {
+                cell.setLetterSpacing(0.03f); // a little tighter than other labels, to save width
+            }
+            cell.setPadding(dp(8), dp(header ? 9 : 10), dp(8), dp(header ? 9 : 10));
             row.addView(cell);
         }
         return row;
     }
 
+    private static boolean isRank(String value) {
+        return value.matches("\\d{1,3}");
+    }
+
     private View bars(Block.Bars bars) {
         LinearLayout column = vertical();
-        column.setBackground(round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 12));
-        padding(column, 14, 12);
+        column.setPadding(0, dp(4), 0, 0);
         if (!bars.alt().isEmpty()) {
             column.setContentDescription(bars.alt());
         }
@@ -250,11 +323,11 @@ final class BlockViews {
             if (share > 0 && share < 1.5f) {
                 share = 1.5f; // a tiny value still shows
             }
-            track.addView(fill, new LinearLayout.LayoutParams(0, dp(8), share));
-            track.addView(new View(context), new LinearLayout.LayoutParams(0, dp(8), 100 - share));
-            LinearLayout.LayoutParams trackParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8));
-            trackParams.topMargin = dp(4);
-            trackParams.bottomMargin = i + 1 < bars.items().size() ? dp(10) : 0;
+            track.addView(fill, new LinearLayout.LayoutParams(0, dp(6), share));
+            track.addView(new View(context), new LinearLayout.LayoutParams(0, dp(6), 100 - share));
+            LinearLayout.LayoutParams trackParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6));
+            trackParams.topMargin = dp(5);
+            trackParams.bottomMargin = i + 1 < bars.items().size() ? dp(12) : 0;
             column.addView(track, trackParams);
         }
         return column;

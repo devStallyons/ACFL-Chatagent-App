@@ -179,6 +179,39 @@ public final class Format {
         return unit == null ? column.label() : column.label() + " (" + unit + ")";
     }
 
+    /**
+     * The parts of the agent's interpretation line, which it joins with " · ": what was measured, then how words were
+     * read, the scope, the units and the data date.
+     */
+    /**
+     * A heading longer than 12 characters on two lines, broken at the space nearest its middle. A table column is
+     * then only as wide as the longer line (a wrapping TextView would take its whole maximum width).
+     */
+    public static String twoLines(String heading) {
+        if (heading.length() <= 12) {
+            return heading;
+        }
+        int middle = heading.length() / 2;
+        int best = -1;
+        for (int i = 0; i < heading.length(); i++) {
+            if (heading.charAt(i) == ' ' && (best < 0 || Math.abs(i - middle) < Math.abs(best - middle))) {
+                best = i;
+            }
+        }
+        return best < 0 ? heading : heading.substring(0, best) + "\n" + heading.substring(best + 1);
+    }
+
+    public static java.util.List<String> parts(String interpretation) {
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        for (String part : interpretation.split(" \u00B7 ")) {
+            String trimmed = part.trim();
+            if (!trimmed.isEmpty()) {
+                parts.add(trimmed);
+            }
+        }
+        return parts;
+    }
+
     public static String bytes(long bytes) {
         if (bytes < 1024) {
             return bytes + " B";

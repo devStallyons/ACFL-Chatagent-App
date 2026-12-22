@@ -2,9 +2,15 @@
 <!--
   Debug builds also trust the Colorfly dev CA, which signs the dev chat server's certificate
   (https://localhost:5173 and the PC's network address). Release builds never include it.
+  Plain http only to localhost: the localhost web test client (http://localhost:8300 through adb reverse), where a
+  tester picks the user to chat as.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
     <debug-overrides>
         <trust-anchors>
             <certificates src="system" />

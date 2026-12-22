@@ -1,4 +1,16 @@
 <resources>
     <string name="app_name">ACFL App</string>
-    <string name="hello_world">Hello, World!</string>
+    <string name="home_morning">Good morning</string>
+    <string name="home_afternoon">Good afternoon</string>
+    <string name="home_evening">Good evening</string>
+    <string name="home_intro">Your sales, dealers and targets, one question away.</string>
+    <string name="home_assistant_title">Sales assistant</string>
+    <string name="home_assistant_text">Type or speak a question. Answers come from your company\'s data, for your role.</string>
+    <string name="home_assistant_open">Open assistant</string>
+    <string name="home_chatting_as">CHATTING AS</string>
+    <string name="home_no_user">No user chosen yet</string>
+    <string name="home_no_user_hint">Pick a role and user before you ask.</string>
+    <string name="home_change">Change</string>
+    <string name="home_choose">Choose</string>
+    <string name="home_note">The round button in the corner opens the same assistant. It is all your app adds: see the README.</string>
 </resources>

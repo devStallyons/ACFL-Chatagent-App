@@ -30,6 +30,7 @@ final class AnswerView extends LinearLayout {
     private final LinearLayout status;
     private final TextView step;
     private final LinearLayout footer;
+    private final View divider;
     private final List<ObjectAnimator> dots = new ArrayList<>();
     private final Map<Block, View> cache = new IdentityHashMap<>();
 
@@ -37,18 +38,34 @@ final class AnswerView extends LinearLayout {
         super(views.context);
         this.views = views;
         setOrientation(VERTICAL);
+        // Each answer is a white card on the grey page.
+        setBackground(views.round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 16));
+        setPadding(views.dp(14), views.dp(12), views.dp(14), views.dp(6));
 
+        // A small mark of the assistant, then "Assistant · 16:30".
+        LinearLayout top = views.horizontal();
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setPadding(0, 0, 0, views.dp(10));
+        ImageView mark = views.icon(R.drawable.colorfly_ic_chat, 12, R.color.colorfly_chat_accent);
+        mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        mark.setPadding(views.dp(5), views.dp(5), views.dp(5), views.dp(5));
+        mark.setBackground(views.round(R.color.colorfly_chat_accent_soft, 0, 11));
+        LayoutParams markParams = new LayoutParams(views.dp(22), views.dp(22));
+        markParams.rightMargin = views.dp(8);
+        top.addView(mark, markParams);
         header = views.text("", 12, R.color.colorfly_chat_muted);
         header.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        header.setPadding(0, 0, 0, views.dp(6));
-        addView(header);
+        top.addView(header);
+        addView(top);
 
         blocks = views.vertical();
         addView(blocks, views.matchWrap());
 
+        // While it streams: three dots and the agent's step, in a soft pill.
         status = views.horizontal();
         status.setGravity(Gravity.CENTER_VERTICAL);
-        status.setPadding(0, views.dp(4), 0, views.dp(4));
+        status.setBackground(views.round(R.color.colorfly_chat_accent_soft, 0, 14));
+        status.setPadding(views.dp(12), views.dp(7), views.dp(12), views.dp(7));
         for (int i = 0; i < 3; i++) {
             View dot = new View(views.context);
             dot.setBackground(views.round(R.color.colorfly_chat_accent, 0, 3));
@@ -62,10 +79,19 @@ final class AnswerView extends LinearLayout {
             pulse.setRepeatMode(ValueAnimator.REVERSE);
             dots.add(pulse);
         }
-        step = views.text("", 13, R.color.colorfly_chat_muted);
-        step.setPadding(views.dp(6), 0, 0, 0);
+        step = views.text("", 13, R.color.colorfly_chat_accent);
+        step.setPadding(views.dp(4), 0, 0, 0);
         status.addView(step);
-        addView(status);
+        LayoutParams statusParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        statusParams.bottomMargin = views.dp(8);
+        addView(status, statusParams);
+
+        divider = new View(views.context);
+        divider.setBackgroundColor(views.color(R.color.colorfly_chat_border));
+        LayoutParams dividerParams = new LayoutParams(LayoutParams.MATCH_PARENT, views.dp(1));
+        dividerParams.topMargin = views.dp(12);
+        dividerParams.bottomMargin = views.dp(2);
+        addView(divider, dividerParams);
 
         footer = views.horizontal();
         footer.setGravity(Gravity.CENTER_VERTICAL);
@@ -96,7 +122,7 @@ final class AnswerView extends LinearLayout {
                 continue;
             }
             LayoutParams params = views.matchWrap();
-            params.bottomMargin = i + 1 < list.size() || answer.streaming() ? views.dp(10) : 0;
+            params.bottomMargin = i + 1 < list.size() || answer.streaming() ? views.dp(12) : 0;
             blocks.addView(view, params);
         }
 
@@ -120,6 +146,7 @@ final class AnswerView extends LinearLayout {
         boolean asksBack = !list.isEmpty() && list.get(list.size() - 1) instanceof Block.Clarification;
         boolean showFooter = answer.finished() && !asksBack;
         footer.setVisibility(showFooter ? VISIBLE : GONE);
+        divider.setVisibility(showFooter ? VISIBLE : GONE);
         if (showFooter) {
             ImageView copy = views.iconButton(R.drawable.colorfly_ic_copy, R.color.colorfly_chat_muted, views.context.getString(R.string.colorfly_chat_copy));
             copy.setOnClickListener(v -> views.actions.copy(answer));

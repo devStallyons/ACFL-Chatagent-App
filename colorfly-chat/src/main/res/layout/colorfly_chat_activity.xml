@@ -4,99 +4,180 @@
     android:id="@+id/colorfly_chat_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorfly_chat_bg"
+    android:background="@color/colorfly_chat_canvas"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/colorfly_chat_toolbar"
+    <!-- Header: back, the assistant's mark, title and subtitle, new chat. -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/colorfly_chat_bg"
-        android:theme="@style/ColorflyChat.ToolbarOverlay" />
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="6dp">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/colorfly_chat_border" />
+        <ImageButton
+            android:id="@+id/colorfly_chat_close"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/colorfly_chat_close"
+            android:src="@drawable/colorfly_ic_back" />
 
-    <ScrollView
-        android:id="@+id/colorfly_chat_scroll"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        <ImageView
+            android:id="@+id/colorfly_chat_mark"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:importantForAccessibility="no"
+            android:padding="7dp"
+            android:src="@drawable/colorfly_ic_assistant" />
 
         <LinearLayout
-            android:id="@+id/colorfly_chat_messages"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="12dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="4dp" />
-    </ScrollView>
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/colorfly_chat_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:singleLine="true"
+                android:textColor="@color/colorfly_chat_text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/colorfly_chat_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:textColor="@color/colorfly_chat_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/colorfly_chat_new"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/colorfly_chat_new"
+            android:src="@drawable/colorfly_ic_new_chat" />
+    </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/colorfly_chat_border" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/colorfly_chat_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:id="@+id/colorfly_chat_messages"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingTop="16dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp" />
+        </ScrollView>
+
+        <!-- Shown when the user has scrolled up: back to the latest message. -->
+        <ImageButton
+            android:id="@+id/colorfly_chat_latest"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="10dp"
+            android:contentDescription="@string/colorfly_chat_latest"
+            android:elevation="3dp"
+            android:src="@drawable/colorfly_ic_arrow_down"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <!-- Voice status and notes: "Listening…", "Writing it down…", or why the microphone did not work. -->
     <TextView
         android:id="@+id/colorfly_chat_note"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="16dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="16dp"
+        android:paddingStart="20dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="20dp"
         android:textColor="@color/colorfly_chat_muted"
         android:textSize="13sp"
         android:visibility="gone" />
 
-    <LinearLayout
+    <!-- Composer: one rounded field holding the text, the microphone and send. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="bottom"
-        android:orientation="horizontal"
-        android:padding="8dp">
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
 
-        <EditText
-            android:id="@+id/colorfly_chat_input"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:id="@+id/colorfly_chat_composer"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@drawable/colorfly_chat_input_bg"
-            android:hint="@string/colorfly_chat_input_hint"
-            android:importantForAutofill="no"
-            android:inputType="textMultiLine|textCapSentences"
-            android:maxLength="2000"
-            android:maxLines="5"
-            android:minHeight="44dp"
-            android:paddingStart="14dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="14dp"
-            android:paddingBottom="10dp"
-            android:textColor="@color/colorfly_chat_text"
-            android:textColorHint="@color/colorfly_chat_muted"
-            android:textSize="15sp" />
+            android:gravity="bottom"
+            android:minHeight="52dp"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="6dp">
 
-        <ImageButton
-            android:id="@+id/colorfly_chat_mic"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/colorfly_chat_mic"
-            android:src="@drawable/colorfly_ic_mic" />
+            <EditText
+                android:id="@+id/colorfly_chat_input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/colorfly_chat_input_hint"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLength="2000"
+                android:maxLines="5"
+                android:minHeight="40dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:textColor="@color/colorfly_chat_text"
+                android:textColorHint="@color/colorfly_chat_muted"
+                android:textSize="15sp" />
 
-        <ImageButton
-            android:id="@+id/colorfly_chat_send"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/colorfly_chat_send_bg"
-            android:contentDescription="@string/colorfly_chat_send"
-            android:src="@drawable/colorfly_ic_chat_send" />
-    </LinearLayout>
+            <ImageButton
+                android:id="@+id/colorfly_chat_mic"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/colorfly_chat_mic"
+                android:src="@drawable/colorfly_ic_mic" />
+
+            <ImageButton
+                android:id="@+id/colorfly_chat_send"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@string/colorfly_chat_send"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/colorfly_ic_chat_send" />
+        </LinearLayout>
+    </FrameLayout>
 </LinearLayout>

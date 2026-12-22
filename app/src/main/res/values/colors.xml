@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's one brand colour, the same indigo as the chat widget. -->
+    <color name="acfl_brand">#4F46E5</color>
+    <color name="acfl_on_brand">#FFFFFF</color>
+    <color name="acfl_on_brand_muted">#D9DAFF</color>
+    <color name="acfl_canvas">#F6F6F8</color>
+    <color name="acfl_card">#FFFFFF</color>
+    <color name="acfl_border">#E6E6EB</color>
+    <color name="acfl_text">#111116</color>
+    <color name="acfl_muted">#6B6B76</color>
+    <!-- Indigo for text links: darker on light pages, lighter on dark ones so it stays readable. -->
+    <color name="acfl_link">#4F46E5</color>
+</resources>

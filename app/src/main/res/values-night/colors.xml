@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="acfl_brand">#4F46E5</color>
+    <color name="acfl_on_brand">#FFFFFF</color>
+    <color name="acfl_on_brand_muted">#D9DAFF</color>
+    <color name="acfl_canvas">#0E0E11</color>
+    <color name="acfl_card">#18181C</color>
+    <color name="acfl_border">#2C2C33</color>
+    <color name="acfl_text">#F3F3F6</color>
+    <color name="acfl_muted">#A1A1AB</color>
+    <!-- Indigo for text links: darker on light pages, lighter on dark ones so it stays readable. -->
+    <color name="acfl_link">#A5B4FC</color>
+</resources>
