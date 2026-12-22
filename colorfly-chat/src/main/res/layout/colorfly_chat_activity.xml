@@ -42,6 +42,18 @@
         android:layout_height="1dp"
         android:background="@color/colorfly_chat_border" />
 
+    <!-- Voice status and notes: "Listening…", "Writing it down…", or why the microphone did not work. -->
+    <TextView
+        android:id="@+id/colorfly_chat_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:textColor="@color/colorfly_chat_muted"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -68,6 +80,15 @@
             android:textColor="@color/colorfly_chat_text"
             android:textColorHint="@color/colorfly_chat_muted"
             android:textSize="15sp" />
+
+        <ImageButton
+            android:id="@+id/colorfly_chat_mic"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/colorfly_chat_mic"
+            android:src="@drawable/colorfly_ic_mic" />
 
         <ImageButton
             android:id="@+id/colorfly_chat_send"

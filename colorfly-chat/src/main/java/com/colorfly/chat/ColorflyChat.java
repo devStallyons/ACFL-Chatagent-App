@@ -30,7 +30,8 @@ import java.util.Map;
  * </pre>
  *
  * Your backend receives the widget's calls under the base address (POST /v1/agent/runs, POST
- * /v1/agent/runs/{runId}/cancel, POST /v1/feedback, POST /v1/confirmations/{id}, GET /v1/files/{id}) with the headers of
+ * /v1/agent/runs/{runId}/cancel, POST /v1/feedback, POST /v1/confirmations/{id}, GET /v1/files/{id}, POST
+ * /v1/voice/transcriptions) with the headers of
  * {@link Auth}. It checks them, and forwards the call to the Colorfly agent with the tenant secret and the user's
  * identity (X-Colorfly-Tenant, X-Colorfly-User, X-Colorfly-Role, X-Colorfly-Client). The tenant secret must never be in
  * the app.
@@ -62,6 +63,7 @@ public final class ColorflyChat {
                 "Top 10 dealers this year",
                 "Compare this month with last month",
                 "Which dealers have not billed in 30 days?");
+        boolean voice = true;
 
         /**
          * @param baseUrl your backend's address for the widget, e.g. https://api.example.com/colorfly (https only)
@@ -94,6 +96,15 @@ public final class ColorflyChat {
         public Config emptyText(String heading, String hint) {
             emptyTitle = heading;
             emptyHint = hint;
+            return this;
+        }
+
+        /**
+         * Whether the user may speak a question (on by default). The widget asks for the microphone only when the user
+         * taps it. Voice is also off when the app's manifest removes the RECORD_AUDIO permission.
+         */
+        public Config voice(boolean enabled) {
+            voice = enabled;
             return this;
         }
 

@@ -137,6 +137,11 @@ final class ChatStore {
      * Returns false while another answer is still streaming.
      */
     boolean ask(String text, Block.Clarification clarification, Block.Option option) {
+        return ask(text, clarification, option, null);
+    }
+
+    /** As above; transcriptionId is set when the text came from a spoken question. */
+    boolean ask(String text, Block.Clarification clarification, Block.Option option, String transcriptionId) {
         if (running != null || client == null) {
             return false;
         }
@@ -155,7 +160,7 @@ final class ChatStore {
         notifyChanged(answer);
 
         AgentClient.Question question = new AgentClient.Question(threadId, runId, text,
-                answering == null ? null : answering.clarificationId(), option == null ? null : option.id());
+                answering == null ? null : answering.clarificationId(), option == null ? null : option.id(), transcriptionId);
         AgentClient agent = client;
         io.execute(() -> {
             try {

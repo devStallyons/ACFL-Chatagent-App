@@ -1,6 +1,6 @@
 # Colorfly chat widget: backend proxy specification
 
-Version 1.0, 22 December 2026. For the backend team of the host app.
+Version 1.1, 22 December 2026 (adds voice questions, route 6). For the backend team of the host app.
 
 ## 1. Why a proxy
 
@@ -33,7 +33,7 @@ The app passes the widget one base URL, for example `https://api.example.com/col
 
 ## 3. Routes to expose
 
-Expose only these five routes. Return 404 for everything else under the base URL.
+Expose only these six routes. Return 404 for everything else under the base URL.
 
 | # | Widget calls (your backend) | Forward to (agent) | Used for |
 |---|---|---|---|
@@ -42,15 +42,16 @@ Expose only these five routes. Return 404 for everything else under the base URL
 | 3 | `POST {base}/v1/feedback` | `POST {agent}/v1/feedback` | Thumbs up or down on an answer |
 | 4 | `POST {base}/v1/confirmations/{confirmationId}` | `POST {agent}/v1/confirmations/{confirmationId}` | Approve or reject a proposed report send |
 | 5 | `GET {base}/v1/files/{fileId}` | `GET {agent}/v1/files/{fileId}` | Download an Excel or CSV export |
+| 6 | `POST {base}/v1/voice/transcriptions` | `POST {agent}/v1/voice/transcriptions` | Turn a spoken question into text (section 6.4) |
 
 Rules:
 
 - **Path ids.** Accept only ids that match `^[A-Za-z0-9_-]{1,64}$`. Reject anything else with 400 before forwarding, so a crafted id cannot reach another agent path.
 - **Query strings.** These routes take none. Drop any query string the app sends.
-- **Request bodies.** Forward the JSON body unchanged, byte for byte. Do not add tenant or user fields to it: the agent ignores them and reads identity from headers only. The agent accepts at most 65,536 bytes; you may reject larger bodies yourself with 400.
+- **Request bodies.** Forward the body unchanged, byte for byte. Do not add tenant or user fields to it: the agent ignores them and reads identity from headers only. JSON bodies are at most 65,536 bytes; the voice route takes up to 2,162,688 bytes (a 2 MB clip plus the form around it). You may reject larger bodies yourself with 400.
 - **Never forward** `/admin/*`, `/health/*` or `/f/*`, or any other agent path.
 
-The agent has more `/v1` routes, such as chat history and voice. The widget doesn't use them yet. Add them only when a later widget version needs them.
+The agent has more `/v1` routes, such as chat history. The widget doesn't use them yet. Add them only when a later widget version needs them.
 
 ## 4. Requests from the app
 
@@ -158,6 +159,18 @@ data: {"type":"RUN_FINISHED","threadId":"5f0c…","runId":"b7d1…","result":{�
 
 Every stream ends with exactly one `RUN_FINISHED` or `RUN_ERROR` event.
 
+### 6.4 Voice questions (`POST /v1/voice/transcriptions`)
+
+The user taps the microphone and speaks (up to 30 seconds). The widget uploads the clip, and the agent sends back the text. **This starts no run**: the widget puts the text into the input box, and the question is sent only when the user taps Send, as a normal run.
+
+- **Request:** `multipart/form-data` with the parts `audio` (an m4a clip: AAC, mono, 16 kHz, about 120 KB for 30 s), `languageHint` (`auto`) and, after the first question, `threadId`. Forward the body unchanged, and copy the app's `Content-Type` header **including its `boundary=…`**. Without the boundary the agent can't read the form.
+- **Response:** `200` JSON `{"transcriptionId", "text", "language", "codeMix", "confidence", "lowConfidence", "durationMs", "message"?}`. Pass it on unchanged. An empty `text` means nothing was heard.
+- **Errors to pass on unchanged:** 400 (clip missing, too long, too short or not audio), 403 `VOICE_DISABLED`, 429, and 503 `STT_UNAVAILABLE` ("Voice is unavailable; please type.").
+- **Timeout:** 30 seconds is enough; transcription normally takes a few seconds.
+- **Privacy:** don't store or log the audio or the text. The agent keeps neither.
+
+If you don't want voice at all, don't expose this route, and set `voice(false)` in the app's widget config so the microphone is hidden.
+
 ## 7. Responses and errors
 
 ### 7.1 Your own errors
@@ -204,6 +217,7 @@ The agent only gives these as HTTP statuses **before** a stream starts. Once a s
 | Feedback | 200 | Body `{"runId": "...", "rating": "up" \| "down", "comment"?: "…"}`; one rating per run |
 | Confirmation | 200 | Body `{"decision": "approve" \| "reject"}`; answer includes `status` and a `message` for the user |
 | File | 200, file bytes | Stream it; don't load it whole. Copy `Content-Type` (xlsx or `text/csv`), `Content-Length` and `Content-Disposition` |
+| Voice | 200, JSON | Section 6.4 |
 
 Copy `X-Colorfly-Api-Version` and `X-Request-Id` on every response. Do not pass on `Set-Cookie` or any other header from the agent.
 
@@ -217,6 +231,8 @@ The agent limits runs per company and per user. All your users share the company
 | Questions running at once, per company | 10 | 429 with `Retry-After: 5` |
 | Questions started, per user | 10 per minute | 429 with `Retry-After` |
 | Questions running at once, per user | 2 | 429 with `Retry-After: 5` |
+| Voice clips, per user | 10 per minute | 429 with `Retry-After` |
+| Voice clips, per company | 60 per minute | 429 with `Retry-After` |
 | Other calls, per user | 120 per minute | 429 |
 | Failed authentications, per IP address | more than 10 in 60 s blocks the IP for 15 minutes | 429 on every call |
 
@@ -225,7 +241,7 @@ Don't add retries of your own on 429. Pass it back; the widget shows the message
 ## 9. Logging
 
 - Log one line per call: time, route, USER_CODE, role, status, duration, your `X-Request-Id` and the agent's `X-Colorfly-Run-Id`.
-- **Never log** the tenant secret, the user's token, request or response bodies (questions and answers contain business figures), or file contents.
+- **Never log** the tenant secret, the user's token, request or response bodies (questions and answers contain business figures), voice clips or their text, or file contents.
 
 ## 10. Test checklist
 
@@ -247,7 +263,9 @@ Run these against the agent's staging server before going live.
 | 12 | Thumbs up on an answer, then again | First 200; the second is refused (one rating per answer) |
 | 13 | Request `{base}/admin/anything` or `{base}/v1/unknown` | 404 from your backend; nothing reaches the agent |
 | 14 | Request a path id containing `..` or `%2F` | 400; nothing reaches the agent |
-| 15 | Check your logs after these tests | No secret, token, question text or answer text appears |
+| 15 | Tap the microphone, say "sales of last month", tap the square | The text appears in the input box and nothing is sent until you tap Send |
+| 16 | Tap the microphone and stay silent for a few seconds | "I couldn't hear anything. Please try again or type." |
+| 17 | Check your logs after these tests | No secret, token, question text, answer text or audio appears |
 
 ## 11. What we provide, what you provide
 

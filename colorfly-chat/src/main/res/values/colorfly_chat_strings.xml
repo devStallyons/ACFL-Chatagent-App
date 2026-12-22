@@ -23,4 +23,15 @@
     <string name="colorfly_chat_downloading">Downloading %1$s…</string>
     <string name="colorfly_chat_download_failed">The file could not be saved.</string>
     <string name="colorfly_chat_no_app">No app on this phone can open %1$s.</string>
+    <string name="colorfly_chat_mic">Speak your question</string>
+    <string name="colorfly_chat_mic_stop">Stop and write it down</string>
+    <string name="colorfly_chat_listening">Listening… %1$s · tap the square to finish</string>
+    <string name="colorfly_chat_transcribing">Writing it down…</string>
+    <string name="colorfly_chat_mic_denied">Allow the microphone for this app to speak a question.</string>
+    <string name="colorfly_chat_mic_settings">The microphone is turned off for this app. Allow it in Settings to speak a question.</string>
+    <string name="colorfly_chat_mic_busy">The microphone cannot be used right now. Close other apps that use it and try again.</string>
+    <string name="colorfly_chat_too_short">That was too short. Tap the microphone, speak, then tap again.</string>
+    <string name="colorfly_chat_nothing_heard">Nothing was heard. Try again, closer to the microphone.</string>
+    <string name="colorfly_chat_low_confidence">Check the text before sending: it may not be what you said.</string>
+    <string name="colorfly_chat_voice_failed">The question could not be turned into text. Try again or type it.</string>
 </resources>

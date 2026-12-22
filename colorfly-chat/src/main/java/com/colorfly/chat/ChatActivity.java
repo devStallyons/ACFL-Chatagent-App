@@ -1,7 +1,11 @@
 package com.colorfly.chat;
 
+import android.Manifest;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -24,9 +28,11 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.colorfly.chat.core.Answer;
 import com.colorfly.chat.core.Block;
+import com.colorfly.chat.core.Transcript;
 import com.colorfly.chat.net.AgentClient;
 import com.colorfly.chat.net.AgentException;
 import java.io.File;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
@@ -43,6 +49,16 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
     private LinearLayout messagesView;
     private EditText input;
     private ImageButton send;
+    private ImageButton mic;
+    private Drawable micBackground;
+    private TextView note;
+
+    private static final int MIC_REQUEST = 7301;
+    private VoiceRecorder recorder;
+    private boolean transcribing;
+    /** Set while the input holds a transcript, so the question is sent as a spoken one. */
+    private String draftTranscriptionId;
+    private final Runnable listeningTick = this::listeningTick;
 
     /** The view of each answer on screen, so a streaming answer redraws only itself. */
     private final Map<Answer, AnswerView> answerViews = new HashMap<>();
@@ -82,6 +98,11 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
         input = findViewById(R.id.colorfly_chat_input);
         send = findViewById(R.id.colorfly_chat_send);
         send.setOnClickListener(v -> sendOrStop());
+        note = findViewById(R.id.colorfly_chat_note);
+        mic = findViewById(R.id.colorfly_chat_mic);
+        micBackground = mic.getBackground();
+        mic.setVisibility(store.config().voice && microphoneDeclared() ? View.VISIBLE : View.GONE);
+        mic.setOnClickListener(v -> micTapped());
         input.addTextChangedListener(new android.text.TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -93,6 +114,9 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
 
             @Override
             public void afterTextChanged(android.text.Editable s) {
+                if (s.toString().trim().isEmpty()) {
+                    draftTranscriptionId = null; // the transcript was deleted: what follows is typed
+                }
                 updateComposer();
             }
         });
@@ -102,8 +126,25 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        // Never record in the background: leaving the chat throws the clip away.
+        if (recorder != null && recorder.recording()) {
+            recorder.cancel();
+            hideNote();
+            updateMic();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (recorder != null) {
+            recorder.cancel();
+        }
+        if (note != null) {
+            note.removeCallbacks(listeningTick);
+        }
         if (store != null) {
             store.setListener(null);
         }
@@ -255,9 +296,172 @@ public final class ChatActivity extends AppCompatActivity implements ChatStore.L
             return;
         }
         String text = input.getText().toString().trim();
-        if (!text.isEmpty() && store.ask(text, null, null)) {
+        if (!text.isEmpty() && store.ask(text, null, null, draftTranscriptionId)) {
             input.setText("");
+            draftTranscriptionId = null;
+            hideNote();
         }
+    }
+
+    // --- voice ---
+
+    /** False when the host app removed RECORD_AUDIO from its manifest: it does not want voice. */
+    private boolean microphoneDeclared() {
+        try {
+            String[] requested = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;
+            return requested != null && Arrays.asList(requested).contains(Manifest.permission.RECORD_AUDIO);
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** Starts a recording, or finishes the one that runs. */
+    private void micTapped() {
+        if (recorder != null && recorder.recording()) {
+            stopVoice();
+            return;
+        }
+        if (transcribing) {
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] {Manifest.permission.RECORD_AUDIO}, MIC_REQUEST);
+            return;
+        }
+        startVoice();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != MIC_REQUEST) {
+            return;
+        }
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            startVoice();
+        } else if (!shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+            showNote(getString(R.string.colorfly_chat_mic_settings), true); // denied for good: only Settings can allow it
+        } else {
+            showNote(getString(R.string.colorfly_chat_mic_denied), true);
+        }
+    }
+
+    private void startVoice() {
+        if (recorder == null) {
+            recorder = new VoiceRecorder(this);
+        }
+        try {
+            recorder.start();
+        } catch (java.io.IOException e) {
+            showNote(getString(R.string.colorfly_chat_mic_busy), true);
+            return;
+        }
+        updateMic();
+        listeningTick();
+    }
+
+    /** Shows the time spoken; stops at the agent's limit. */
+    private void listeningTick() {
+        if (recorder == null || !recorder.recording()) {
+            return;
+        }
+        long elapsed = recorder.elapsed();
+        if (elapsed >= VoiceRecorder.MAX_MS) {
+            stopVoice();
+            return;
+        }
+        long seconds = elapsed / 1000;
+        showNote(getString(R.string.colorfly_chat_listening, String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)), false);
+        note.postDelayed(listeningTick, 250);
+    }
+
+    /** Ends the recording and sends the clip for text. The text goes into the input box; nothing is sent. */
+    private void stopVoice() {
+        note.removeCallbacks(listeningTick);
+        byte[] clip;
+        try {
+            clip = recorder.stop();
+        } catch (VoiceRecorder.NoClip e) {
+            showNote(getString(e.tooShort ? R.string.colorfly_chat_too_short : R.string.colorfly_chat_voice_failed), true);
+            updateMic();
+            return;
+        }
+        transcribing = true;
+        showNote(getString(R.string.colorfly_chat_transcribing), false);
+        updateMic();
+
+        String thread = store.messages.isEmpty() ? null : store.threadId;
+        AgentClient client = store.client();
+        store.background(() -> {
+            try {
+                Transcript transcript = client.transcribe(clip, VoiceRecorder.FILE_NAME, VoiceRecorder.CONTENT_TYPE, thread);
+                store.onMain(() -> transcribed(transcript));
+            } catch (AgentException e) {
+                store.onMain(() -> transcriptionFailed(e));
+            }
+        });
+    }
+
+    private void transcribed(Transcript transcript) {
+        if (isDestroyed()) {
+            return;
+        }
+        transcribing = false;
+        updateMic();
+        if (!transcript.heard()) {
+            showNote(transcript.message() != null ? transcript.message() : getString(R.string.colorfly_chat_nothing_heard), false);
+            return;
+        }
+        String typed = input.getText().toString().trim();
+        String text = typed.isEmpty() ? transcript.text() : typed + " " + transcript.text();
+        input.setText(text);
+        input.setSelection(input.length());
+        input.requestFocus();
+        draftTranscriptionId = transcript.transcriptionId();
+        if (transcript.lowConfidence()) {
+            showNote(getString(R.string.colorfly_chat_low_confidence), false);
+        } else {
+            hideNote();
+        }
+    }
+
+    private void transcriptionFailed(AgentException e) {
+        if (isDestroyed()) {
+            return;
+        }
+        transcribing = false;
+        updateMic();
+        String message = e.getMessage();
+        showNote(message == null || message.isEmpty() ? getString(R.string.colorfly_chat_voice_failed) : message, true);
+    }
+
+    /** The microphone while idle; a square to finish while recording; faded while the text is being written. */
+    private void updateMic() {
+        boolean recording = recorder != null && recorder.recording();
+        if (recording) {
+            mic.setImageResource(R.drawable.colorfly_ic_chat_stop);
+            mic.setColorFilter(getColor(R.color.colorfly_chat_accent), PorterDuff.Mode.SRC_IN);
+            mic.setBackground(views.round(R.color.colorfly_chat_accent_soft, 0, 22));
+            mic.setContentDescription(getString(R.string.colorfly_chat_mic_stop));
+        } else {
+            mic.setImageResource(R.drawable.colorfly_ic_mic);
+            mic.clearColorFilter();
+            mic.setBackground(micBackground);
+            mic.setContentDescription(getString(R.string.colorfly_chat_mic));
+        }
+        mic.setEnabled(!transcribing);
+        mic.setAlpha(transcribing ? 0.4f : 1f);
+    }
+
+    private void showNote(String text, boolean error) {
+        note.setText(text);
+        note.setTextColor(getColor(error ? R.color.colorfly_chat_error : R.color.colorfly_chat_muted));
+        note.setVisibility(View.VISIBLE);
+    }
+
+    private void hideNote() {
+        note.setText(null);
+        note.setVisibility(View.GONE);
     }
 
     /** Send is grey until there is text; while an answer streams it becomes Stop. */

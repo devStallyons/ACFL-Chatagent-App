@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Voice questions. The widget asks for it only when the user taps the microphone. A host app that does not
+         want voice removes it with tools:node="remove"; the widget then hides the microphone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application>
         <!-- The chat screen. It keeps its conversation when the phone turns. -->

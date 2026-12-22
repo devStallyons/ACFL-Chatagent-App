@@ -40,7 +40,15 @@ Optional:
 config.title("Sales assistant")
       .subtitle(user.name())                                   // second line under the title
       .emptyText("Ask about your business", "Sales, dealers, stock and targets …")
-      .suggestions("What were my sales last month?", "Top 10 dealers this year");  // tap-to-ask examples
+      .suggestions("What were my sales last month?", "Top 10 dealers this year")   // tap-to-ask examples
+      .voice(false);                                           // hide the microphone (on by default)
+```
+
+Voice: the widget adds the `RECORD_AUDIO` permission and asks for it only when the user first taps the microphone. To
+leave voice out of your app entirely, remove the permission in your manifest; the widget then hides the microphone:
+
+```xml
+<uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
 ```
 
 ## What the backend must do
@@ -58,6 +66,7 @@ your own token and forwards the call to the Colorfly agent API with:
 | `POST /v1/feedback` | same path |
 | `POST /v1/confirmations/{confirmationId}` | same path |
 | `GET /v1/files/{fileId}` | same path |
+| `POST /v1/voice/transcriptions` (multipart audio clip; keep the `Content-Type` with its boundary) | same path |
 
 Pass the agent's status codes, JSON error bodies (`{"error":{"code","message"}}`) and `Retry-After` through unchanged,
 with one exception: when the agent answers 401 (your tenant secret is wrong), answer 502, because the widget treats any 401
@@ -72,8 +81,9 @@ A welcome screen with tap-to-ask example questions; streaming text with typing d
 ("Fetching the figures…"); how it understood the question and the data date; one-row answers as a grid of figure
 cards; tables with striped rows that scroll sideways; bar charts; notices; questions back as option buttons;
 Excel/PDF files to open; Approve/Reject cards; errors with Try again; copy, thumbs up and thumbs down under each
-answer; Stop and New chat. Indian digit grouping, ₹ Cr / lakh, dates in IST. Light and dark. The conversation
-stays while the app runs (closing the chat or turning the phone keeps it). Not yet: voice input, past chats.
+answer; Stop and New chat; a microphone to speak a question (up to 30 s; the text goes into the box for the user to
+check and send, nothing is sent by itself). Indian digit grouping, ₹ Cr / lakh, dates in IST. Light and dark. The conversation
+stays while the app runs (closing the chat or turning the phone keeps it). Not yet: past chats.
 
 All its resources start with `colorfly_` and it has its own theme, so it does not clash with the host app.
 

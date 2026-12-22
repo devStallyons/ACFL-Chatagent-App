@@ -1,7 +1,9 @@
 package com.colorfly.chat.net;
 
 import com.colorfly.chat.ColorflyChat;
+import com.colorfly.chat.core.Multipart;
 import com.colorfly.chat.core.SseParser;
+import com.colorfly.chat.core.Transcript;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -34,8 +36,12 @@ import org.json.JSONObject;
  */
 public final class AgentClient {
 
-    /** A question for the agent. clarificationId and optionId answer a question back; both may be null. */
-    public record Question(String threadId, String runId, String text, String clarificationId, String optionId) {
+    /**
+     * A question for the agent. clarificationId and optionId answer a question back; both may be null.
+     * transcriptionId is set when the text came from a spoken question; null for typed text.
+     */
+    public record Question(String threadId, String runId, String text, String clarificationId, String optionId,
+            String transcriptionId) {
     }
 
     /** The open stream of a run, so another thread can stop it. */
@@ -107,26 +113,7 @@ public final class AgentClient {
      * stream closes, which may be before RUN_FINISHED when the connection drops. Throws when the run is refused.
      */
     public void run(Question question, RunHandle handle, Consumer<JSONObject> onEvent) throws AgentException {
-        JSONObject body = new JSONObject();
-        try {
-            JSONObject colorfly = new JSONObject().put("inputMode", "text");
-            if (question.clarificationId() != null) {
-                colorfly.put("clarification", new JSONObject()
-                        .put("clarificationId", question.clarificationId())
-                        .put("optionId", question.optionId() == null ? JSONObject.NULL : question.optionId()));
-            }
-            // Only the new message goes out: the agent keeps the history of the thread.
-            body.put("threadId", question.threadId())
-                    .put("runId", question.runId())
-                    .put("state", new JSONObject())
-                    .put("messages", new JSONArray().put(new JSONObject()
-                            .put("id", "m-" + newId()).put("role", "user").put("content", question.text())))
-                    .put("tools", new JSONArray())
-                    .put("context", new JSONArray())
-                    .put("forwardedProps", new JSONObject().put("colorfly", colorfly));
-        } catch (JSONException e) {
-            throw new IllegalStateException(e);
-        }
+        JSONObject body = runBody(question);
 
         HttpURLConnection connection = authorized(() -> {
             HttpURLConnection open = open("POST", "/v1/agent/runs", STREAM_READ_TIMEOUT_MS);
@@ -168,6 +155,70 @@ public final class AgentClient {
         } finally {
             connection.disconnect();
         }
+    }
+
+    /** The AG-UI RunAgentInput of a question. */
+    static JSONObject runBody(Question question) {
+        try {
+            JSONObject colorfly = new JSONObject();
+            if (question.transcriptionId() != null) {
+                // A spoken question: the agent links the run to the transcript in its audit trail (E12).
+                colorfly.put("inputMode", "voice").put("transcriptionId", question.transcriptionId());
+            } else {
+                colorfly.put("inputMode", "text");
+            }
+            if (question.clarificationId() != null) {
+                colorfly.put("clarification", new JSONObject()
+                        .put("clarificationId", question.clarificationId())
+                        .put("optionId", question.optionId() == null ? JSONObject.NULL : question.optionId()));
+            }
+            // Only the new message goes out: the agent keeps the history of the thread.
+            return new JSONObject()
+                    .put("threadId", question.threadId())
+                    .put("runId", question.runId())
+                    .put("state", new JSONObject())
+                    .put("messages", new JSONArray().put(new JSONObject()
+                            .put("id", "m-" + newId()).put("role", "user").put("content", question.text())))
+                    .put("tools", new JSONArray())
+                    .put("context", new JSONArray())
+                    .put("forwardedProps", new JSONObject().put("colorfly", colorfly));
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * Turns a recorded question into text. Starts no run: the text is for the user to check and send. threadId may be
+     * null before the first question.
+     */
+    public Transcript transcribe(byte[] audio, String fileName, String contentType, String threadId) throws AgentException {
+        Multipart form = new Multipart().field("languageHint", "auto");
+        if (threadId != null) {
+            form.field("threadId", threadId);
+        }
+        byte[] body = form.file("audio", fileName, contentType, audio).finish();
+        String answer = authorized(() -> {
+            HttpURLConnection connection = open("POST", "/v1/voice/transcriptions", READ_TIMEOUT_MS);
+            connection.setRequestProperty("Accept", "application/json");
+            try {
+                connection.setDoOutput(true);
+                connection.setFixedLengthStreamingMode(body.length);
+                connection.setRequestProperty("Content-Type", form.contentType());
+                try (OutputStream out = connection.getOutputStream()) {
+                    out.write(body);
+                }
+                int status = connection.getResponseCode();
+                if (status < 200 || status >= 300) {
+                    throw problem(status, readAll(connection.getErrorStream()));
+                }
+                return readAll(connection.getInputStream());
+            } catch (IOException e) {
+                throw unreachable(e);
+            } finally {
+                connection.disconnect();
+            }
+        });
+        return Transcript.parse(object(answer));
     }
 
     /** Asks the agent to stop a run. Best effort: the run also stops when its connection closes. */
