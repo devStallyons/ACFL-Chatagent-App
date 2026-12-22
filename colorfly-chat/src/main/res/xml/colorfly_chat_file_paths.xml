@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files of answers (Excel, PDF, ...) are saved here and opened in another app. -->
+<paths>
+    <cache-path name="colorfly_chat_files" path="colorfly-chat-files/" />
+</paths>

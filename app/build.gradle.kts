@@ -1,0 +1,64 @@
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+}
+
+// Developer settings for the debug build, from local.properties (never committed):
+//   colorfly.dev.tenant=<tenant key>
+//   colorfly.dev.email=someone@example.com
+//   colorfly.dev.password=...
+val local = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun javaString(value: String): String =
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+android {
+    namespace = "com.acfl.app"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.acfl.app"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    buildTypes {
+        debug {
+            // The Colorfly dev chat server (chat-agent). With "adb reverse tcp:5173 tcp:5174" a phone on USB or the
+            // emulator reaches it as localhost; over Wi-Fi set colorfly.dev.server=https://<PC network address>:5173.
+            buildConfigField("String", "DEV_SERVER", javaString(local.getProperty("colorfly.dev.server", "https://localhost:5173")))
+            buildConfigField("String", "DEV_TENANT", javaString(local.getProperty("colorfly.dev.tenant", "")))
+            buildConfigField("String", "DEV_EMAIL", javaString(local.getProperty("colorfly.dev.email", "")))
+            buildConfigField("String", "DEV_PASSWORD", javaString(local.getProperty("colorfly.dev.password", "")))
+        }
+        release {
+            isMinifyEnabled = false
+            buildConfigField("String", "DEV_SERVER", "\"\"")
+            buildConfigField("String", "DEV_TENANT", "\"\"")
+            buildConfigField("String", "DEV_EMAIL", "\"\"")
+            buildConfigField("String", "DEV_PASSWORD", "\"\"")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation(project(":colorfly-chat"))
+    implementation("androidx.appcompat:appcompat:1.8.0")
+
+    testImplementation("junit:junit:4.13.2")
+}

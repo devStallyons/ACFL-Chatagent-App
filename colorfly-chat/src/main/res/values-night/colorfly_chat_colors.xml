@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorfly_chat_accent">#6366F1</color>
+    <color name="colorfly_chat_on_accent">#FFFFFF</color>
+    <color name="colorfly_chat_bg">#18181B</color>
+    <color name="colorfly_chat_surface">#27272A</color>
+    <color name="colorfly_chat_border">#3F3F46</color>
+    <color name="colorfly_chat_text">#F4F4F5</color>
+    <color name="colorfly_chat_muted">#A1A1AA</color>
+    <color name="colorfly_chat_warning">#FCD34D</color>
+    <color name="colorfly_chat_warning_bg">#422006</color>
+    <color name="colorfly_chat_error">#FCA5A5</color>
+    <color name="colorfly_chat_error_bg">#450A0A</color>
+</resources>

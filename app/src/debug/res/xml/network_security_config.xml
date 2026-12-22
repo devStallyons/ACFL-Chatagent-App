@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds also trust the Colorfly dev CA, which signs the dev chat server's certificate
+  (https://localhost:5173 and the PC's network address). Release builds never include it.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/colorfly_dev_ca" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

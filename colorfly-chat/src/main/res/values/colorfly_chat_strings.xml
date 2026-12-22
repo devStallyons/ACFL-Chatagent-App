@@ -1,0 +1,12 @@
+<resources>
+    <string name="colorfly_chat_open">Open the chat assistant</string>
+    <string name="colorfly_chat_input_hint">Ask a question</string>
+    <string name="colorfly_chat_send">Send</string>
+    <string name="colorfly_chat_stop">Stop the answer</string>
+    <string name="colorfly_chat_new">New chat</string>
+    <string name="colorfly_chat_not_set_up">The chat assistant is not set up in this app.</string>
+    <string name="colorfly_chat_confirmation_gone">This confirmation is not yours or no longer exists.</string>
+    <string name="colorfly_chat_downloading">Downloading %1$s…</string>
+    <string name="colorfly_chat_download_failed">The file could not be saved.</string>
+    <string name="colorfly_chat_no_app">No app on this phone can open %1$s.</string>
+</resources>

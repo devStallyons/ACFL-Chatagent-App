@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <!-- The chat screen. It keeps its conversation when the phone turns. -->
+        <activity
+            android:name="com.colorfly.chat.ChatActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/ColorflyChat.Theme"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Opens downloaded answer files (Excel, PDF) in another app. -->
+        <provider
+            android:name="com.colorfly.chat.ChatFileProvider"
+            android:authorities="${applicationId}.colorflychat.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/colorfly_chat_file_paths" />
+        </provider>
+    </application>
+
+</manifest>

@@ -1,0 +1,44 @@
+<resources>
+    <!-- The chat screen has its own theme, so it looks the same in any host app. -->
+    <style name="ColorflyChat.Theme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/colorfly_chat_accent</item>
+        <item name="colorPrimaryDark">@color/colorfly_chat_bg</item>
+        <item name="colorAccent">@color/colorfly_chat_accent</item>
+        <item name="android:windowBackground">@color/colorfly_chat_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="ColorflyChat.ToolbarOverlay" parent="ThemeOverlay.AppCompat.ActionBar">
+        <item name="colorControlNormal">@color/colorfly_chat_text</item>
+        <item name="android:textColorPrimary">@color/colorfly_chat_text</item>
+        <item name="android:textColorSecondary">@color/colorfly_chat_muted</item>
+    </style>
+
+    <style name="ColorflyChat.Button.Filled" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/colorfly_chat_button_filled</item>
+        <item name="android:textColor">@color/colorfly_chat_on_accent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="ColorflyChat.Button.Outlined" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/colorfly_chat_button_outlined</item>
+        <item name="android:textColor">@color/colorfly_chat_accent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="ColorflyChat.Button.Link" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:textColor">@color/colorfly_chat_accent</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">36dp</item>
+    </style>
+</resources>
