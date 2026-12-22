@@ -1,27 +1,33 @@
 package com.colorfly.chat;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Outline;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.Button;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
-import com.colorfly.chat.R;
 import com.colorfly.chat.core.Answer;
 import com.colorfly.chat.core.Block;
 import com.colorfly.chat.core.Format;
+import java.util.List;
 import java.util.Map;
 
-/** Draws the blocks of an answer as plain Android views. Flat: one accent colour, grey neutrals. */
+/** Draws the blocks of an answer as plain Android views. Flat: one accent colour, grey neutrals, rounded corners. */
 final class BlockViews {
 
     interface Actions {
@@ -32,44 +38,29 @@ final class BlockViews {
         void download(Block.File file);
 
         void rate(String runId, String rating);
+
+        void retry(Answer answer);
+
+        void copy(Answer answer);
     }
 
-    private final Context context;
-    private final Actions actions;
+    final Context context;
+    final Actions actions;
 
     BlockViews(Context context, Actions actions) {
         this.context = context;
         this.actions = actions;
     }
 
-    /** The whole answer: its blocks, the current step while it streams, and the rating once it finished. */
-    void renderAnswer(LinearLayout into, Answer answer, Map<String, String> decisions, Map<String, String> ratings) {
-        into.removeAllViews();
-        for (Block block : answer.blocks()) {
-            View view = render(block, answer.streaming(), decisions);
-            if (view != null) {
-                into.addView(view, spaced());
-            }
-        }
-        if (answer.streaming()) {
-            TextView step = text(answer.step() == null ? "Thinking…" : answer.step() + "…", 14, R.color.colorfly_chat_muted);
-            step.setTypeface(null, Typeface.ITALIC);
-            into.addView(step, spaced());
-        } else if (answer.finished()) {
-            into.addView(rating(answer.runId(), ratings.get(answer.runId())), spaced());
-        }
-    }
-
-    private View render(Block block, boolean streaming, Map<String, String> decisions) {
+    /** A new view for a block. Text and tables keep their view while the answer streams (see AnswerView). */
+    View create(Block block, Answer answer, Map<String, String> decisions) {
         if (block instanceof Block.Text t) {
-            return t.text().isEmpty() ? null : selectable(text(t.text(), 15, R.color.colorfly_chat_text));
+            TextView view = body(t.text());
+            view.setTextIsSelectable(true);
+            return view;
         }
         if (block instanceof Block.Interpretation i) {
-            String asOf = i.asOf() == null ? "" : "\nData as of " + Format.when(i.asOf());
-            TextView view = text(i.text() + asOf, 13, R.color.colorfly_chat_muted);
-            view.setBackground(box(R.color.colorfly_chat_surface, R.color.colorfly_chat_border));
-            pad(view, 10);
-            return view;
+            return interpretation(i);
         }
         if (block instanceof Block.Figures f) {
             return figures(f);
@@ -81,21 +72,13 @@ final class BlockViews {
             return bars(b);
         }
         if (block instanceof Block.Note n) {
-            TextView view = text(n.text(), 13, n.warning() ? R.color.colorfly_chat_warning : R.color.colorfly_chat_muted);
-            if (n.warning()) {
-                view.setBackground(box(R.color.colorfly_chat_warning_bg, R.color.colorfly_chat_warning_bg));
-                pad(view, 10);
-            }
-            return view;
+            return note(n);
         }
         if (block instanceof Block.Error e) {
-            TextView view = text(e.text(), 14, R.color.colorfly_chat_error);
-            view.setBackground(box(R.color.colorfly_chat_error_bg, R.color.colorfly_chat_error_bg));
-            pad(view, 10);
-            return view;
+            return error(e, answer);
         }
         if (block instanceof Block.Clarification c) {
-            return clarification(c, streaming);
+            return clarification(c, answer.streaming());
         }
         if (block instanceof Block.File f) {
             return file(f);
@@ -106,53 +89,130 @@ final class BlockViews {
         return null;
     }
 
-    private View figures(Block.Figures figures) {
-        LinearLayout column = vertical();
-        for (Block.Figure figure : figures.items()) {
-            LinearLayout card = vertical();
-            card.setBackground(box(R.color.colorfly_chat_surface, R.color.colorfly_chat_border));
-            pad(card, 12);
-            card.addView(text(figure.label(), 13, R.color.colorfly_chat_muted));
-            TextView value = text(figure.value(), 22, R.color.colorfly_chat_text);
-            value.setTypeface(null, Typeface.BOLD);
-            card.addView(value);
-            column.addView(card, spaced());
+    /** True when the view of this block must be drawn again on every change (it depends on more than the block). */
+    static boolean volatileView(Block block) {
+        return block instanceof Block.Clarification || block instanceof Block.Confirmation || block instanceof Block.Error;
+    }
+
+    // --- blocks ---
+
+    TextView body(String value) {
+        TextView view = text(value, 15, R.color.colorfly_chat_text);
+        view.setLineSpacing(0, 1.25f);
+        return view;
+    }
+
+    private View interpretation(Block.Interpretation interpretation) {
+        LinearLayout row = horizontal();
+        row.setGravity(Gravity.TOP);
+        row.setBackground(round(R.color.colorfly_chat_accent_soft, 0, 10));
+        padding(row, 12, 10);
+        ImageView icon = icon(R.drawable.colorfly_ic_filter, 16, R.color.colorfly_chat_accent);
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(16), dp(16));
+        iconParams.topMargin = dp(2);
+        iconParams.rightMargin = dp(10);
+        row.addView(icon, iconParams);
+
+        LinearLayout texts = vertical();
+        texts.addView(text(interpretation.text(), 14, R.color.colorfly_chat_text));
+        if (interpretation.asOf() != null) {
+            TextView asOf = text(context.getString(R.string.colorfly_chat_data_as_of, Format.when(interpretation.asOf())), 12, R.color.colorfly_chat_muted);
+            asOf.setPadding(0, dp(2), 0, 0);
+            texts.addView(asOf);
         }
-        return column;
+        row.addView(texts, weighted());
+        return row;
+    }
+
+    private View figures(Block.Figures figures) {
+        LinearLayout grid = vertical();
+        List<Block.Figure> items = figures.items();
+        for (int i = 0; i < items.size(); i += 2) {
+            LinearLayout line = horizontal();
+            line.addView(figure(items.get(i)), cell(i + 1 < items.size()));
+            if (i + 1 < items.size()) {
+                line.addView(figure(items.get(i + 1)), cell(false));
+            }
+            LinearLayout.LayoutParams lineParams = matchWrap();
+            if (i + 2 < items.size()) {
+                lineParams.bottomMargin = dp(8);
+            }
+            grid.addView(line, lineParams);
+        }
+        return grid;
+    }
+
+    private View figure(Block.Figure figure) {
+        LinearLayout card = vertical();
+        card.setBackground(round(R.color.colorfly_chat_surface, R.color.colorfly_chat_border, 12));
+        padding(card, 14, 12);
+        TextView label = text(figure.label(), 12, R.color.colorfly_chat_muted);
+        label.setMaxLines(2);
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        card.addView(label);
+        TextView value = text(figure.value(), 22, R.color.colorfly_chat_text);
+        value.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        value.setPadding(0, dp(4), 0, 0);
+        card.addView(value);
+        return card;
+    }
+
+    private LinearLayout.LayoutParams cell(boolean gapAfter) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+        if (gapAfter) {
+            params.rightMargin = dp(8);
+        }
+        return params;
     }
 
     private View table(Block.Table table) {
         LinearLayout column = vertical();
         if (!table.caption().isEmpty()) {
             TextView caption = text(table.caption(), 14, R.color.colorfly_chat_text);
-            caption.setTypeface(null, Typeface.BOLD);
-            column.addView(caption, spaced());
+            caption.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            caption.setPadding(0, 0, 0, dp(6));
+            column.addView(caption);
         }
         TableLayout grid = new TableLayout(context);
-        grid.setBackground(box(R.color.colorfly_chat_bg, R.color.colorfly_chat_border));
-        grid.addView(row(table.columns(), table.numeric(), true));
+        grid.addView(row(table.columns(), table.numeric(), true, false));
         for (int r = 0; r < table.rows().size(); r++) {
-            grid.addView(row(table.rows().get(r), table.numeric(), false));
+            grid.addView(row(table.rows().get(r), table.numeric(), false, r % 2 == 1));
         }
         HorizontalScrollView scroll = new HorizontalScrollView(context);
+        scroll.setHorizontalScrollBarEnabled(false);
+        // A soft fade at the edge shows there are more columns to the side.
+        scroll.setHorizontalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(dp(28));
         scroll.addView(grid);
-        column.addView(scroll);
+
+        LinearLayout frame = vertical();
+        frame.setBackground(round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 10));
+        clip(frame, 10);
+        frame.setPadding(dp(1), dp(1), dp(1), dp(1));
+        frame.addView(scroll);
+        column.addView(frame);
         return column;
     }
 
-    private TableRow row(java.util.List<String> cells, boolean[] numeric, boolean header) {
+    private TableRow row(List<String> cells, boolean[] numeric, boolean header, boolean striped) {
         TableRow row = new TableRow(context);
         if (header) {
             row.setBackgroundColor(color(R.color.colorfly_chat_surface));
+        } else if (striped) {
+            row.setBackgroundColor(color(R.color.colorfly_chat_stripe));
         }
         for (int i = 0; i < cells.size(); i++) {
-            TextView cell = text(cells.get(i), 13, header ? R.color.colorfly_chat_muted : R.color.colorfly_chat_text);
+            TextView cell = text(cells.get(i), header ? 12 : 13, header ? R.color.colorfly_chat_muted : R.color.colorfly_chat_text);
             if (header) {
-                cell.setTypeface(null, Typeface.BOLD);
+                cell.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             }
-            cell.setGravity(i < numeric.length && numeric[i] ? Gravity.END : Gravity.START);
+            boolean number = i < numeric.length && numeric[i];
+            cell.setGravity(number ? Gravity.END : Gravity.START);
+            if (number) {
+                cell.setFontFeatureSettings("tnum"); // digits line up
+            }
             cell.setMaxWidth(dp(220));
-            cell.setPadding(dp(10), dp(6), dp(10), dp(6));
+            cell.setPadding(dp(12), dp(header ? 8 : 9), dp(12), dp(header ? 8 : 9));
             row.addView(cell);
         }
         return row;
@@ -160,116 +220,174 @@ final class BlockViews {
 
     private View bars(Block.Bars bars) {
         LinearLayout column = vertical();
+        column.setBackground(round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 12));
+        padding(column, 14, 12);
         if (!bars.alt().isEmpty()) {
             column.setContentDescription(bars.alt());
         }
         TextView caption = text(bars.caption(), 14, R.color.colorfly_chat_text);
-        caption.setTypeface(null, Typeface.BOLD);
-        column.addView(caption, spaced());
-        for (Block.Bar bar : bars.items()) {
-            LinearLayout labels = new LinearLayout(context);
+        caption.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        caption.setPadding(0, 0, 0, dp(10));
+        column.addView(caption);
+        for (int i = 0; i < bars.items().size(); i++) {
+            Block.Bar bar = bars.items().get(i);
+            LinearLayout labels = horizontal();
             TextView label = text(bar.label(), 13, R.color.colorfly_chat_text);
-            labels.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-            labels.addView(text(bar.value(), 13, R.color.colorfly_chat_muted));
+            label.setSingleLine(true);
+            label.setEllipsize(TextUtils.TruncateAt.END);
+            labels.addView(label, weighted());
+            TextView value = text(bar.value(), 13, R.color.colorfly_chat_muted);
+            value.setFontFeatureSettings("tnum");
+            value.setPadding(dp(8), 0, 0, 0);
+            labels.addView(value);
             column.addView(labels);
 
-            LinearLayout track = new LinearLayout(context);
-            track.setBackground(box(R.color.colorfly_chat_surface, R.color.colorfly_chat_surface));
+            LinearLayout track = horizontal();
+            track.setBackground(round(R.color.colorfly_chat_surface, 0, 4));
             View fill = new View(context);
-            fill.setBackground(box(R.color.colorfly_chat_accent, R.color.colorfly_chat_accent));
+            fill.setBackground(round(R.color.colorfly_chat_accent, 0, 4));
             float share = (float) Math.max(0, Math.min(100, bar.share()));
+            if (share > 0 && share < 1.5f) {
+                share = 1.5f; // a tiny value still shows
+            }
             track.addView(fill, new LinearLayout.LayoutParams(0, dp(8), share));
             track.addView(new View(context), new LinearLayout.LayoutParams(0, dp(8), 100 - share));
             LinearLayout.LayoutParams trackParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(8));
-            trackParams.bottomMargin = dp(8);
-            trackParams.topMargin = dp(2);
+            trackParams.topMargin = dp(4);
+            trackParams.bottomMargin = i + 1 < bars.items().size() ? dp(10) : 0;
             column.addView(track, trackParams);
         }
         return column;
     }
 
+    private View note(Block.Note note) {
+        LinearLayout row = horizontal();
+        row.setGravity(Gravity.TOP);
+        int textColor = note.warning() ? R.color.colorfly_chat_warning : R.color.colorfly_chat_muted;
+        if (note.warning()) {
+            row.setBackground(round(R.color.colorfly_chat_warning_bg, 0, 10));
+            padding(row, 12, 10);
+        }
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(15), dp(15));
+        iconParams.topMargin = dp(2);
+        iconParams.rightMargin = dp(8);
+        row.addView(icon(note.warning() ? R.drawable.colorfly_ic_warning : R.drawable.colorfly_ic_info, 15, textColor), iconParams);
+        row.addView(text(note.text(), 13, textColor), weighted());
+        return row;
+    }
+
+    private View error(Block.Error error, Answer answer) {
+        LinearLayout card = vertical();
+        card.setBackground(round(R.color.colorfly_chat_error_bg, 0, 10));
+        padding(card, 12, 10);
+        LinearLayout row = horizontal();
+        row.setGravity(Gravity.TOP);
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(15), dp(15));
+        iconParams.topMargin = dp(2);
+        iconParams.rightMargin = dp(8);
+        row.addView(icon(R.drawable.colorfly_ic_warning, 15, R.color.colorfly_chat_error), iconParams);
+        row.addView(text(error.text(), 14, R.color.colorfly_chat_error), weighted());
+        card.addView(row);
+        if (!answer.streaming()) {
+            Button retry = link(context.getString(R.string.colorfly_chat_retry), R.color.colorfly_chat_error);
+            retry.setOnClickListener(v -> actions.retry(answer));
+            LinearLayout.LayoutParams params = wrap();
+            params.topMargin = dp(2);
+            params.gravity = Gravity.START;
+            card.addView(retry, params);
+        }
+        return card;
+    }
+
     private View clarification(Block.Clarification clarification, boolean streaming) {
         LinearLayout column = vertical();
-        column.addView(selectable(text(clarification.question(), 15, R.color.colorfly_chat_text)), spaced());
+        column.addView(body(clarification.question()));
         if (clarification.answered()) {
             return column;
         }
         for (Block.Option option : clarification.options()) {
-            Button button = outlined(option.label());
-            button.setEnabled(!streaming);
-            button.setOnClickListener(v -> actions.choose(clarification, option));
-            column.addView(button, spaced());
+            Button pill = pill(option.label());
+            pill.setEnabled(!streaming);
+            pill.setOnClickListener(v -> actions.choose(clarification, option));
+            LinearLayout.LayoutParams params = wrap();
+            params.topMargin = dp(8);
+            column.addView(pill, params);
         }
         if (clarification.allowFreeText()) {
-            column.addView(text("Or type your own answer below.", 12, R.color.colorfly_chat_muted));
+            TextView own = text(context.getString(R.string.colorfly_chat_own_answer), 12, R.color.colorfly_chat_muted);
+            own.setPadding(0, dp(8), 0, 0);
+            column.addView(own);
         }
         return column;
     }
 
     private View file(Block.File file) {
-        LinearLayout row = new LinearLayout(context);
+        LinearLayout row = horizontal();
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(box(R.color.colorfly_chat_surface, R.color.colorfly_chat_border));
-        pad(row, 10);
+        row.setBackground(round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 12));
+        padding(row, 12, 10);
+
+        ImageView icon = icon(R.drawable.colorfly_ic_file, 20, R.color.colorfly_chat_accent);
+        icon.setBackground(round(R.color.colorfly_chat_accent_soft, 0, 8));
+        icon.setScaleType(ImageView.ScaleType.CENTER);
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(40), dp(40));
+        iconParams.rightMargin = dp(12);
+        row.addView(icon, iconParams);
+
         LinearLayout names = vertical();
         TextView name = text(file.fileName(), 14, R.color.colorfly_chat_text);
         name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         name.setSingleLine(true);
         names.addView(name);
-        names.addView(text(file.expired() ? "This file has expired." : file.detail(), 12, R.color.colorfly_chat_muted));
-        row.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        names.addView(text(file.expired() ? context.getString(R.string.colorfly_chat_file_expired) : file.detail(), 12, R.color.colorfly_chat_muted));
+        row.addView(names, weighted());
         if (!file.expired()) {
-            Button open = outlined("Open");
+            Button open = pill(context.getString(R.string.colorfly_chat_open_file));
             open.setOnClickListener(v -> actions.download(file));
-            row.addView(open);
+            LinearLayout.LayoutParams params = wrap();
+            params.leftMargin = dp(8);
+            row.addView(open, params);
         }
         return row;
     }
 
     private View confirmation(Block.Confirmation confirmation, String decision) {
         LinearLayout card = vertical();
-        card.setBackground(box(R.color.colorfly_chat_surface, R.color.colorfly_chat_border));
-        pad(card, 12);
+        card.setBackground(round(R.color.colorfly_chat_bg, R.color.colorfly_chat_border, 12));
+        padding(card, 14, 12);
         TextView summary = text(confirmation.summary(), 15, R.color.colorfly_chat_text);
-        summary.setTypeface(null, Typeface.BOLD);
+        summary.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         card.addView(summary);
         String to = String.join(" · ", java.util.stream.Stream.of(confirmation.channel(), confirmation.recipient(), confirmation.detail())
                 .filter(s -> s != null && !s.isEmpty()).toArray(String[]::new));
         if (!to.isEmpty()) {
-            card.addView(text(to, 13, R.color.colorfly_chat_muted));
+            TextView detail = text(to, 13, R.color.colorfly_chat_muted);
+            detail.setPadding(0, dp(2), 0, 0);
+            card.addView(detail);
         }
         if (decision != null) {
-            card.addView(text(decision, 14, R.color.colorfly_chat_text), spaced());
+            LinearLayout done = horizontal();
+            done.setGravity(Gravity.CENTER_VERTICAL);
+            done.setPadding(0, dp(10), 0, 0);
+            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(16), dp(16));
+            iconParams.rightMargin = dp(6);
+            done.addView(icon(R.drawable.colorfly_ic_check, 16, R.color.colorfly_chat_accent), iconParams);
+            done.addView(text(decision, 14, R.color.colorfly_chat_text), weighted());
+            card.addView(done);
             return card;
         }
-        LinearLayout buttons = new LinearLayout(context);
-        Button approve = filled("Approve");
+        LinearLayout buttons = horizontal();
+        buttons.setPadding(0, dp(12), 0, 0);
+        Button approve = filled(context.getString(R.string.colorfly_chat_approve));
         approve.setOnClickListener(v -> actions.decide(confirmation, true));
-        Button reject = outlined("Reject");
+        Button reject = pill(context.getString(R.string.colorfly_chat_reject));
         reject.setOnClickListener(v -> actions.decide(confirmation, false));
-        buttons.addView(approve);
-        LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        buttons.addView(approve, wrap());
+        LinearLayout.LayoutParams gap = wrap();
         gap.leftMargin = dp(8);
         buttons.addView(reject, gap);
-        card.addView(buttons, spaced());
+        card.addView(buttons);
         return card;
-    }
-
-    private View rating(String runId, String given) {
-        LinearLayout row = new LinearLayout(context);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        if (given != null) {
-            row.addView(text("Thanks for the feedback.", 12, R.color.colorfly_chat_muted));
-            return row;
-        }
-        row.addView(text("Was this helpful?", 12, R.color.colorfly_chat_muted));
-        Button up = link("Yes");
-        up.setOnClickListener(v -> actions.rate(runId, "up"));
-        Button down = link("No");
-        down.setOnClickListener(v -> actions.rate(runId, "down"));
-        row.addView(up);
-        row.addView(down);
-        return row;
     }
 
     // --- small view helpers ---
@@ -279,25 +397,55 @@ final class BlockViews {
         view.setText(value);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         view.setTextColor(color(colorRes));
-        view.setLineSpacing(0, 1.15f);
+        view.setIncludeFontPadding(true);
         return view;
     }
 
-    private static TextView selectable(TextView view) {
-        view.setTextIsSelectable(true);
+    ImageView icon(int drawable, int sizeDp, int tintRes) {
+        ImageView view = new ImageView(context);
+        view.setImageResource(drawable);
+        view.setImageTintList(ColorStateList.valueOf(color(tintRes)));
+        view.setMinimumWidth(dp(sizeDp));
+        view.setMinimumHeight(dp(sizeDp));
         return view;
     }
 
-    private LinearLayout vertical() {
+    /** A round icon button with a ripple, e.g. copy or thumbs up. */
+    ImageView iconButton(int drawable, int tintRes, String description) {
+        ImageView view = icon(drawable, 18, tintRes);
+        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        view.setPadding(dp(9), dp(9), dp(9), dp(9)); // an 18 dp icon in a 36 dp touch target
+        view.setContentDescription(description);
+        view.setBackground(ripple(round(android.R.color.transparent, 0, 18)));
+        view.setClickable(true);
+        view.setFocusable(true);
+        return view;
+    }
+
+    LinearLayout vertical() {
         LinearLayout layout = new LinearLayout(context);
         layout.setOrientation(LinearLayout.VERTICAL);
         return layout;
     }
 
-    private Button outlined(String label) {
+    LinearLayout horizontal() {
+        LinearLayout layout = new LinearLayout(context);
+        layout.setOrientation(LinearLayout.HORIZONTAL);
+        return layout;
+    }
+
+    /** An outlined, fully rounded button: options, Open, Reject. */
+    Button pill(String label) {
         Button button = new Button(context, null, 0, R.style.ColorflyChat_Button_Outlined);
         button.setText(label);
         button.setAllCaps(false);
+        button.setBackground(ripple(stateful(round(android.R.color.transparent, R.color.colorfly_chat_accent, 20),
+                round(android.R.color.transparent, R.color.colorfly_chat_disabled, 20))));
+        button.setTextColor(new ColorStateList(new int[][] {{-android.R.attr.state_enabled}, {}},
+                new int[] {color(R.color.colorfly_chat_muted), color(R.color.colorfly_chat_accent)}));
+        button.setMinHeight(dp(36));
+        button.setMinimumHeight(dp(36));
+        button.setPadding(dp(16), 0, dp(16), 0);
         return button;
     }
 
@@ -305,32 +453,68 @@ final class BlockViews {
         Button button = new Button(context, null, 0, R.style.ColorflyChat_Button_Filled);
         button.setText(label);
         button.setAllCaps(false);
+        button.setBackground(ripple(round(R.color.colorfly_chat_accent, 0, 20)));
+        button.setMinHeight(dp(36));
+        button.setMinimumHeight(dp(36));
+        button.setPadding(dp(18), 0, dp(18), 0);
         return button;
     }
 
-    private Button link(String label) {
+    private Button link(String label, int colorRes) {
         Button button = new Button(context, null, 0, R.style.ColorflyChat_Button_Link);
         button.setText(label);
         button.setAllCaps(false);
+        button.setTextColor(color(colorRes));
+        button.setPadding(0, 0, 0, 0);
         return button;
     }
 
-    GradientDrawable box(int fillRes, int strokeRes) {
+    GradientDrawable round(int fillRes, int strokeRes, int radiusDp) {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(color(fillRes));
-        shape.setStroke(dp(1), color(strokeRes));
-        shape.setCornerRadius(dp(8));
+        if (strokeRes != 0) {
+            shape.setStroke(dp(1), color(strokeRes));
+        }
+        shape.setCornerRadius(dp(radiusDp));
         return shape;
     }
 
-    private void pad(View view, int dp) {
-        view.setPadding(dp(dp), dp(dp), dp(dp), dp(dp));
+    private Drawable stateful(Drawable enabled, Drawable disabled) {
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[] {-android.R.attr.state_enabled}, disabled);
+        states.addState(new int[] {}, enabled);
+        return states;
     }
 
-    private LinearLayout.LayoutParams spaced() {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = dp(8);
-        return params;
+    Drawable ripple(Drawable content) {
+        int pressed = (color(R.color.colorfly_chat_accent) & 0x00FFFFFF) | 0x22000000;
+        return new RippleDrawable(ColorStateList.valueOf(pressed), content, null);
+    }
+
+    void clip(View view, int radiusDp) {
+        view.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, Outline outline) {
+                outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(radiusDp));
+            }
+        });
+        view.setClipToOutline(true);
+    }
+
+    void padding(View view, int horizontalDp, int verticalDp) {
+        view.setPadding(dp(horizontalDp), dp(verticalDp), dp(horizontalDp), dp(verticalDp));
+    }
+
+    LinearLayout.LayoutParams matchWrap() {
+        return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    LinearLayout.LayoutParams wrap() {
+        return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    LinearLayout.LayoutParams weighted() {
+        return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
     }
 
     int color(int res) {

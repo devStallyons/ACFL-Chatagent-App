@@ -179,6 +179,16 @@ final class ChatStore {
         return true;
     }
 
+    /** Asks the question of a failed answer again. */
+    boolean retry(Answer answer) {
+        for (int i = 1; i < messages.size(); i++) {
+            if (messages.get(i).answer == answer && messages.get(i - 1).userText != null) {
+                return ask(messages.get(i - 1).userText, null, null);
+            }
+        }
+        return false;
+    }
+
     /** Stops the streaming answer. */
     void stop() {
         AgentClient.RunHandle handle = running;

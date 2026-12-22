@@ -8,7 +8,10 @@
     <color name="colorfly_chat_text">#F4F4F5</color>
     <color name="colorfly_chat_muted">#A1A1AA</color>
     <color name="colorfly_chat_warning">#FCD34D</color>
-    <color name="colorfly_chat_warning_bg">#422006</color>
+    <color name="colorfly_chat_warning_bg">#2B2112</color>
     <color name="colorfly_chat_error">#FCA5A5</color>
-    <color name="colorfly_chat_error_bg">#450A0A</color>
+    <color name="colorfly_chat_error_bg">#2C1719</color>
+    <color name="colorfly_chat_accent_soft">#26244A</color>
+    <color name="colorfly_chat_stripe">#1F1F23</color>
+    <color name="colorfly_chat_disabled">#3F3F46</color>
 </resources>

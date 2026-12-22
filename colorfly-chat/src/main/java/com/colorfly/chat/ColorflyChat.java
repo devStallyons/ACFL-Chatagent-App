@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -53,7 +54,14 @@ public final class ColorflyChat {
         final String baseUrl;
         final Auth auth;
         String title = "AI assistant";
-        String emptyHint = "Ask about sales, dealers, stock or targets.\nFor example: What were my sales last month?";
+        String subtitle;
+        String emptyTitle = "Ask about your business";
+        String emptyHint = "Sales, dealers, stock and targets, in plain words. Answers use the data you are allowed to see.";
+        List<String> suggestions = List.of(
+                "What were my sales last month?",
+                "Top 10 dealers this year",
+                "Compare this month with last month",
+                "Which dealers have not billed in 30 days?");
 
         /**
          * @param baseUrl your backend's address for the widget, e.g. https://api.example.com/colorfly (https only)
@@ -76,9 +84,22 @@ public final class ColorflyChat {
             return this;
         }
 
-        /** The text of an empty chat. */
-        public Config emptyHint(String value) {
-            emptyHint = value;
+        /** A second line under the title, e.g. the user's name or company. */
+        public Config subtitle(String value) {
+            subtitle = value;
+            return this;
+        }
+
+        /** The heading and the text of an empty chat. */
+        public Config emptyText(String heading, String hint) {
+            emptyTitle = heading;
+            emptyHint = hint;
+            return this;
+        }
+
+        /** Example questions on an empty chat; a tap asks them. None hides them. */
+        public Config suggestions(String... questions) {
+            suggestions = List.of(questions);
             return this;
         }
     }

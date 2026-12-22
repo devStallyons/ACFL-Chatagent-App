@@ -12,4 +12,7 @@
     <color name="colorfly_chat_warning_bg">#FEF3C7</color>
     <color name="colorfly_chat_error">#B91C1C</color>
     <color name="colorfly_chat_error_bg">#FEE2E2</color>
+    <color name="colorfly_chat_accent_soft">#EEF2FF</color>
+    <color name="colorfly_chat_stripe">#FAFAFA</color>
+    <color name="colorfly_chat_disabled">#D4D4D8</color>
 </resources>

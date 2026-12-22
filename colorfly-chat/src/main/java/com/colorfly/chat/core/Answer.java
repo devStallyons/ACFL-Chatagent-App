@@ -102,6 +102,41 @@ public final class Answer {
         }
     }
 
+    /** The answer as plain text, for the clipboard: one paragraph per block, tables tab-separated. */
+    public String plainText() {
+        List<String> parts = new ArrayList<>();
+        for (Block block : blocks) {
+            String part = null;
+            if (block instanceof Block.Text t) {
+                part = t.text();
+            } else if (block instanceof Block.Interpretation i) {
+                part = i.text();
+            } else if (block instanceof Block.Figures f) {
+                List<String> lines = new ArrayList<>();
+                f.items().forEach(item -> lines.add(item.label() + ": " + item.value()));
+                part = String.join("\n", lines);
+            } else if (block instanceof Block.Table t) {
+                List<String> lines = new ArrayList<>();
+                lines.add(String.join("\t", t.columns()));
+                t.rows().forEach(row -> lines.add(String.join("\t", row)));
+                part = String.join("\n", lines);
+            } else if (block instanceof Block.Bars b) {
+                List<String> lines = new ArrayList<>();
+                lines.add(b.caption());
+                b.items().forEach(item -> lines.add(item.label() + ": " + item.value()));
+                part = String.join("\n", lines);
+            } else if (block instanceof Block.Note n) {
+                part = n.text();
+            } else if (block instanceof Block.Clarification c) {
+                part = c.question();
+            }
+            if (part != null && !part.isEmpty()) {
+                parts.add(part);
+            }
+        }
+        return String.join("\n\n", parts);
+    }
+
     /** Ends an answer that the server refused, with the reason as an error. */
     public void fail(String message) {
         if (streaming) {

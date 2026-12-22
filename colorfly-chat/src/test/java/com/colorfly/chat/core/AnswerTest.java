@@ -138,6 +138,20 @@ public class AnswerTest {
     }
 
     @Test
+    public void plainTextJoinsTheBlocksForCopying() {
+        apply("{\"type\":\"CUSTOM\",\"name\":\"colorfly.interpretation\",\"value\":{\"text\":\"Sales in Nov\"}}");
+        apply("{\"type\":\"TEXT_MESSAGE_START\",\"messageId\":\"m1\"}");
+        apply("{\"type\":\"TEXT_MESSAGE_CONTENT\",\"messageId\":\"m1\",\"delta\":\"Up 4%.\"}");
+        apply("{\"type\":\"CUSTOM\",\"name\":\"colorfly.table\",\"value\":{"
+                + "\"columns\":[{\"label\":\"State\",\"format\":\"\"},{\"label\":\"Qty\",\"format\":\"integer\"}],"
+                + "\"rows\":[[\"Goa\",1200],[\"Delhi\",5]]}}");
+        apply("{\"type\":\"CUSTOM\",\"name\":\"colorfly.chart\",\"value\":{\"title\":\"Trend\","
+                + "\"x\":{\"type\":\"category\",\"values\":[\"A\"]},\"y\":[{\"field\":\"v\",\"format\":\"integer\"}],"
+                + "\"series\":[{\"yField\":\"v\",\"data\":[7]}]}}");
+        assertEquals("Sales in Nov\n\nUp 4%.\n\nState\tQty\nGoa\t1,200\nDelhi\t5\n\nTrend\nA: 7", answer.plainText());
+    }
+
+    @Test
     public void failShowsARefusalAsAnErrorOnce() {
         answer.fail("Too many questions.");
         answer.fail("again");

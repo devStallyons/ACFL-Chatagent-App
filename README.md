@@ -34,7 +34,14 @@ and tells the widget who the user is.
    ```
 4. When your user signs out: `ColorflyChat.reset();`
 
-Optional: `config.title("Sales assistant").emptyHint("Ask about …")`.
+Optional:
+
+```java
+config.title("Sales assistant")
+      .subtitle(user.name())                                   // second line under the title
+      .emptyText("Ask about your business", "Sales, dealers, stock and targets …")
+      .suggestions("What were my sales last month?", "Top 10 dealers this year");  // tap-to-ask examples
+```
 
 ## What the backend must do
 
@@ -57,9 +64,11 @@ your own token is not valid.
 
 ## What the widget shows
 
-Streaming text, the agent's step ("Fetching the figures…"), how it understood the question, figures, tables, bar
-charts, notices, questions back with option buttons, Excel/PDF files to open, Approve/Reject cards, "Was this
-helpful?", Stop and New chat. Indian digit grouping, ₹ Cr / lakh, dates in IST. Light and dark. The conversation
+A welcome screen with tap-to-ask example questions; streaming text with typing dots and the agent's step
+("Fetching the figures…"); how it understood the question and the data date; one-row answers as a grid of figure
+cards; tables with striped rows that scroll sideways; bar charts; notices; questions back as option buttons;
+Excel/PDF files to open; Approve/Reject cards; errors with Try again; copy, thumbs up and thumbs down under each
+answer; Stop and New chat. Indian digit grouping, ₹ Cr / lakh, dates in IST. Light and dark. The conversation
 stays while the app runs (closing the chat or turning the phone keeps it). Not yet: voice input, past chats.
 
 All its resources start with `colorfly_` and it has its own theme, so it does not clash with the host app.

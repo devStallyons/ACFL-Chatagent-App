@@ -13,6 +13,10 @@ val local = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// A -Pcolorfly.dev.x=... on the command line wins over local.properties (e.g. for a demo server).
+fun dev(name: String, default: String = ""): String =
+    (project.findProperty(name) as String?) ?: local.getProperty(name, default)
+
 fun javaString(value: String): String =
     "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
@@ -36,10 +40,10 @@ android {
         debug {
             // The Colorfly dev chat server (chat-agent). With "adb reverse tcp:5173 tcp:5174" a phone on USB or the
             // emulator reaches it as localhost; over Wi-Fi set colorfly.dev.server=https://<PC network address>:5173.
-            buildConfigField("String", "DEV_SERVER", javaString(local.getProperty("colorfly.dev.server", "https://localhost:5173")))
-            buildConfigField("String", "DEV_TENANT", javaString(local.getProperty("colorfly.dev.tenant", "")))
-            buildConfigField("String", "DEV_EMAIL", javaString(local.getProperty("colorfly.dev.email", "")))
-            buildConfigField("String", "DEV_PASSWORD", javaString(local.getProperty("colorfly.dev.password", "")))
+            buildConfigField("String", "DEV_SERVER", javaString(dev("colorfly.dev.server", "https://localhost:5173")))
+            buildConfigField("String", "DEV_TENANT", javaString(dev("colorfly.dev.tenant")))
+            buildConfigField("String", "DEV_EMAIL", javaString(dev("colorfly.dev.email")))
+            buildConfigField("String", "DEV_PASSWORD", javaString(dev("colorfly.dev.password")))
         }
         release {
             isMinifyEnabled = false
