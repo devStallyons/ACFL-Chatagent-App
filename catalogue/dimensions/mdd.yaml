@@ -1,0 +1,25 @@
+schemaVersion: 1
+kind: dimension
+id: mdd
+version: 1
+status: active
+title:
+  en: MDD
+  hi: MDD
+synonyms:
+  en: [distributor, mdd account, by distributor]
+  hi: [डिस्ट्रीब्यूटर]
+  hinglish: [mdd wise, distributor wise]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD]
+view: ai.v_dealer_mapping
+column: mdd_code
+alsoOn:
+  - { view: ai.v_kpi_daily, column: mdd_code }
+  - { view: ai.v_stock_mdd, column: mdd_code }
+  - { view: ai.v_target_mdd, column: mdd_code }
+sqlType: nvarchar(64)
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+hierarchy: true
+nullLabel: { en: UnMapped, hi: अनमैप्ड }
+pii: none

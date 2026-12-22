@@ -1,0 +1,29 @@
+schemaVersion: 1
+kind: metric
+id: investment_by_stock
+version: 1
+status: active
+title:
+  en: Investment in stock
+  hi: स्टॉक में निवेश
+description:
+  en: Value in rupees of the stock of the MDD and of its dealers together.
+synonyms:
+  en: [investment, channel stock value, money in stock, tied up in stock]
+  hi: [निवेश]
+  hinglish: [kitna paisa stock me, investment kitna hai, paisa kitna fansa hai]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: investment
+owner: colorfly-catalogue
+baseView: ai.v_stock_mdd
+grain: one row per snapshot day, MDD and model
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [stock_mdd, stock_dealer]
+unitScale: INR
+derived: { op: sum_signed, inputs: [{ metric: mdd_stock_value, sign: 1 }, { metric: dealer_stock_value, sign: 1 }] }
+acrossViews: true
+timeDimension: stock_mdd_date
+defaultTimeRange: today
+type: currency
+unit: INR
+pii: none

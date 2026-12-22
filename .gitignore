@@ -1,0 +1,31 @@
+# Secrets and client-confidential material: never commit
+.env
+.secrets/
+.local/
+handover/
+
+# .NET build and test output
+bin/
+obj/
+TestResults/
+
+# Certificates, backups, local databases
+*.pfx
+*.bak
+*.db
+*.db-wal
+*.db-shm
+
+# IDE
+.vs/
+.idea/
+
+# Web test client: packages and build output
+node_modules/
+testclient/web/dist/
+chat-agent/dist/
+
+# Evaluation: which user a question stands for, drafts made from a question bank, reports with data
+eval/identities.*.yaml
+eval/golden/*/questions/seed*.yaml
+/reports/

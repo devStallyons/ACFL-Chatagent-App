@@ -1,0 +1,31 @@
+schemaVersion: 1
+kind: dimension
+id: price_band
+version: 1
+status: active
+title:
+  en: Price band
+  hi: मूल्य वर्ग
+synonyms:
+  en: [price range, price slab, by price]
+  hi: [मूल्य वर्ग]
+  hinglish: [price band wise, kitne hazaar wale]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+view: ai.v_dim_model
+column: dp
+sqlType: float
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+# By dealer price (dp). Which price the bands stand for is to be confirmed by the client.
+bands:
+  - { label: "<6K", below: 6000 }
+  - { label: "6K-10K", below: 10000 }
+  - { label: "10K-15K", below: 15000 }
+  - { label: "15K-20K", below: 20000 }
+  - { label: "20K-30K", below: 30000 }
+  - { label: "30K-40K", below: 40000 }
+  - { label: "40K-70K", below: 70000 }
+  - { label: "70K-100K", below: 100000 }
+  - { label: ">100K" }
+nullLabel: { en: Not in model list, hi: मॉडल सूची में नहीं }
+pii: none

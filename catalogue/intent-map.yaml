@@ -1,0 +1,121 @@
+# What users say and what the catalogue calls it (E06 section 3.6). The search adds the words on the right to the question.
+# Phrases match whole words; capitals, signs and a plural s do not matter.
+schemaVersion: 1
+kind: intentMap
+
+# The KPIs of the entries. A question with one of these words has named its KPI. The first one is used for the search.
+kpis:
+  activation:
+    label: { en: Activation (sell-out), hi: एक्टिवेशन (ग्राहक बिक्री) }
+    words: [activation, activate, activated, sell-out, sell out, sellout, retail sale, consumer sale, counter sale, imei, एक्टिवेशन, एक्टिव]
+  tertiary:
+    label: { en: Tertiary (billing to dealers), hi: टर्शियरी (डीलर बिलिंग) }
+    words: [tertiary, billing, billed, sell-in, sell in, sale-in, sellin, टर्शियरी, बिलिंग]
+  secondary:
+    label: { en: Secondary (purchase of the MDD), hi: सेकेंडरी (MDD की खरीद) }
+    words: [secondary, primary, inward, maal aaya, सेकेंडरी]
+  stock:
+    label: { en: Stock, hi: स्टॉक }
+    words: [stock, inventory, godown, dos, maal hai, स्टॉक]
+  outstanding:
+    label: { en: Outstanding, hi: बकाया }
+    words: [outstanding, os, baki, udhaar, dues, owe, बकाया, उधार]
+  target:
+    label: { en: Target, hi: लक्ष्य }
+    words: [target, tgt, achievement, ach, achieve, लक्ष्य, टारगेट]
+  investment:
+    label: { en: Investment, hi: निवेश }
+    words: [investment, invested, paisa fansa, निवेश]
+  payout:
+    label: { en: Payout, hi: पेआउट }
+    words: [payout, payouts, scheme payout, incentive, scheme ka paisa, पेआउट]
+  width:
+    label: { en: Width of distribution, hi: वितरण विस्तार }
+    words: [wod, width, reach, active dealers]
+  gap:
+    label: { en: Gap, hi: अंतर }
+    words: [gap, antar, fark]
+
+# Words for sales that do not say which KPI is meant. Then the role decides, and the answer says so (BR-CAT-E06-17).
+genericSales: [sale, sales, sell, selling, sold, bikri, bika, bike, biki, becha, bik raha, business, बिक्री, बिका, बिके, बिकी, सेल]
+
+# Words that rank something. Without a KPI the ranking is by the default of the role too, unless it is about a price.
+ranking:
+  says:
+    - top
+    - best
+    - worst
+    - bottom
+    - highest
+    - lowest
+    - leading
+    - weakest
+    - strongest
+    - ranking
+    - rank
+    - number one
+    - sabse zyada
+    - sabse jyada
+    - sabse kam
+    - sabse accha
+    - sabse acche
+    - sabse bekar
+    - sabse upar
+    - sabse neeche
+    - sabse aage
+    - sabse peeche
+    - टॉप
+    - सबसे ज़्यादा
+    - सबसे ज्यादा
+    - सबसे कम
+    - सबसे अच्छा
+    - सबसे अच्छे
+    - सबसे आगे
+    - सबसे पीछे
+  unless: [price, rate, dp, mop, mrp, dam, daam, costly, expensive, cheap, cheapest, mehnga, sasta, कीमत, दाम, महंगा, सस्ता]
+
+# The KPIs that stand for "sales" by role.
+roleDefaults:
+  ADMIN: [activation]
+  SH: [activation]
+  BM: [activation]
+  ZM: [activation]
+  ZSM: [activation]
+  ASM: [activation]
+  ABM: [activation]
+  SO: [activation]
+  TSE: [activation]
+  MDD: [tertiary, activation]
+  SMD: [tertiary, activation]
+  DEALER: [activation, tertiary]
+
+intents:
+  - { says: [kitne bike, kitna bika, consumer sale, retail sale, counter sale, activate hua], means: [activation] }
+  - { says: [dealer ko maal diya, maal diya, sale-in, dealer purchase, kharida, kharidi, bought], means: [tertiary, billing] }
+  - { says: [maal aaya, stock liya, inward, purchase from company, receive, received], means: [secondary] }
+  - { says: [maal, godown, inventory, channel stock, स्टॉक], means: [stock] }
+  - { says: [baki, udhaar, dues, owe, os, khata, paisa lena, बकाया, उधार], means: [outstanding] }
+  - { says: [target, tgt, लक्ष्य, टारगेट], means: [target] }
+  - { says: [ach, achieve, achieved, achieve hua, target pura, behind target, पूरा], means: [achievement, target] }
+  - { says: [badha, ghata, badhi, g/d, growing, grew, grow, decline, declining, zyada kitna, ज़्यादा है, मुकाबले], means: [growth] }
+  - { says: [pichle saal, last year, ly, lymtd, पिछले साल], means: [growth, last, year] }
+  - { says: [pichle mahine se, vs last month, against last month, lmtd, पिछले महीने से], means: [growth, last, month] }
+  - { says: [closing, close the month, month end, band hoga, projected, expected, exp ach], means: [projection] }
+  - { says: [saal bhar, year to date, cytd, ytd], means: [ytd, year, date] }
+  - { says: [month wise, month-wise, monthly, best month, over last three months, महीनेवार], means: [month, monthly, trend] }
+  - { says: [day by day, daily, roz, din wise, dsr], means: [day, daily] }
+  - { says: [dukaan, counter, outlet, retailer, shop, डीलर, डीलरों, काउंटर], means: [dealer] }
+  - { says: [how many product, how much product, number of product, how many model, how many phone model, kitne product, kitne model, kitna product, product list, list of product, model list, kaun kaun se model, कितने प्रोडक्ट, कितने मॉडल], means: [product, list, range, models] }
+  - { says: [kitne dealer, active dealer, reach, width, how many outlets, kitne counter, kitne outlet, distribution, कितने काउंटर], means: [wod, dealers, width] }
+  - { says: [did not sell, didn't sell, not selling, no sale, zero sale, inactive, nahi becha, nahi bika, band hain, बिक्री नहीं], means: [inactive, dealers] }
+  - { says: [best seller, sabse zyada bika, sabse zyada kaunsa, top model, top selling, top 5 model, top 10 model], means: [top, model, selling] }
+  - { says: [team, meri team, kaunsi team, branch, who is ahead], means: [team, performance] }
+  - { says: [rate, dam, daam, dp, mop, dealer price, price of, दाम, कीमत], means: [price, list] }
+  - { says: [hazaar, price range, band, price slab], means: [price, band] }
+  - { says: [40k], means: ["40k", split] }
+  - { says: [premium, mid, mass, high segment, प्रीमियम], means: [segment, premium] }
+  - { says: [days of stock, stock kitne din, kitne din ka, slow moving], means: [dos, stock, days] }
+  - { says: [paisa fansa, tied up, money stuck, kitna paisa], means: [investment] }
+  - { says: [kahan milega, where is, kis ke paas, who has], means: [search, where] }
+  - { says: [distributor, account], means: [mdd] }
+  - { says: [unmapped, unmap, अनमैप्ड], means: [unmapped] }

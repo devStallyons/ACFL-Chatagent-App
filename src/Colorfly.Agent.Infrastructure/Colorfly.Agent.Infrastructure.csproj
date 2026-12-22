@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Data Protection, options, hosting and health checks come with the shared framework of the runtime image. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Colorfly.Agent.Eval" />
+    <InternalsVisibleTo Include="colorfly-admin" />
+    <InternalsVisibleTo Include="Colorfly.Agent.Infrastructure.IntegrationTests" />
+    <InternalsVisibleTo Include="Colorfly.Agent.SqlGuard.Tests" />
+    <InternalsVisibleTo Include="Colorfly.Agent.Core.Tests" />
+    <InternalsVisibleTo Include="Colorfly.Agent.Api.ContractTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Anthropic" />
+    <PackageReference Include="AWSSDK.SimpleEmailV2" />
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="Hangfire.SqlServer" />
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Meziantou.Framework.Scheduling" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Colorfly.Agent.Core/Colorfly.Agent.Core.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.Catalogue/Colorfly.Agent.Catalogue.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.SqlGuard/Colorfly.Agent.SqlGuard.csproj" />
+  </ItemGroup>
+
+</Project>

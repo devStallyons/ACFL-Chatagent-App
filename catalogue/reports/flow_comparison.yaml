@@ -1,0 +1,31 @@
+schemaVersion: 1
+kind: report
+id: flow_comparison
+version: 1
+status: active
+title:
+  en: "Activation, tertiary and gap"
+  hi: "एक्टिवेशन, टर्शियरी और अंतर"
+description:
+  en: "Sell-out, billing to dealers and their gap for every MDD account."
+synonyms:
+  en: [gap report, compare activation and tertiary, billing versus activation, biggest gap]
+  hi: [एक्टिवेशन और बिलिंग की तुलना]
+  hinglish: [activation aur billing compare, sabse bada gap, gap report dikhao]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD]
+kpi: gap
+owner: colorfly-catalogue
+grain: one row per MDD
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation, tertiary]
+unitScale: units
+backing:
+  kind: metrics
+  metrics: [activation_volume, tertiary_volume, gap_activation_tertiary]
+  dimensions: [mdd]
+  sort:
+    - { field: gap_activation_tertiary, direction: desc }
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+  - { name: mdd, type: lookup, filter: mdd, required: false }
+defaultTimeRange: mtd

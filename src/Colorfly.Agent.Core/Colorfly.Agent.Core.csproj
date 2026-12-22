@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Domain and ports only: no infrastructure packages (E01 §1.1). -->
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <!-- Secret hashes and encrypted passwords in TenantEntry are internal: only the adapters may see them. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Colorfly.Agent.Infrastructure" />
+    <InternalsVisibleTo Include="Colorfly.Agent.Infrastructure.IntegrationTests" />
+    <InternalsVisibleTo Include="Colorfly.Agent.Core.Tests" />
+    <InternalsVisibleTo Include="Colorfly.Agent.Api.ContractTests" />
+  </ItemGroup>
+
+</Project>

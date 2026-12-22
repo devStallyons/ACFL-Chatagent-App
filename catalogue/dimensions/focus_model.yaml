@@ -1,0 +1,20 @@
+schemaVersion: 1
+kind: dimension
+id: focus_model
+version: 1
+status: active
+title:
+  en: Focus model
+  hi: फोकस मॉडल
+synonyms:
+  en: [focus, pushed models]
+  hi: [फोकस]
+  hinglish: [focus wale model]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+view: ai.v_dim_model
+column: focus_model
+sqlType: bit
+filterOps: [eq, ne]
+lookup: { enabled: false }
+nullLabel: { en: Not in model list, hi: मॉडल सूची में नहीं }
+pii: none

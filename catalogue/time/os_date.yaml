@@ -1,0 +1,11 @@
+schemaVersion: 1
+kind: timeDimension
+id: os_date
+view: ai.v_market_os
+column: os_date
+sqlType: date
+mode: snapshot
+# Not all dealers get a new statement on the same day.
+snapshotKey: dealer_code
+timezone: Asia/Kolkata
+grains: []

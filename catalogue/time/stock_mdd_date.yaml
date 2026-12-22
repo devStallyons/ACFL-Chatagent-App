@@ -1,0 +1,9 @@
+schemaVersion: 1
+kind: timeDimension
+id: stock_mdd_date
+view: ai.v_stock_mdd
+column: snapshot_date
+sqlType: date
+mode: snapshot
+timezone: Asia/Kolkata
+grains: []

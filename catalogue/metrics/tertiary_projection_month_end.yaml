@@ -1,0 +1,31 @@
+schemaVersion: 1
+kind: metric
+id: tertiary_projection_month_end
+version: 1
+status: active
+title:
+  en: Projected month-end tertiary
+  hi: महीने के अंत का अनुमानित टर्शियरी
+description:
+  en: Units billed to dealers that the month ends with if the rest goes on like the days so far. To be confirmed.
+synonyms:
+  en: [projected tertiary, projected billing, tertiary closing]
+  hi: [टर्शियरी अनुमान]
+  hinglish: [billing month end tak kitni, tertiary closing kitni, billing kitne pe band hogi]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: tertiary
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [tertiary]
+unitScale: units
+derived: { op: projection, inputs: [{ metric: tertiary_volume }] }
+zeroBaseReason: no_sales
+openDecision: DR-0223
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: int
+unit: units
+maxDateSpanDays: 31
+pii: none

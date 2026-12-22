@@ -1,0 +1,23 @@
+schemaVersion: 1
+kind: dimension
+id: so
+version: 1
+status: active
+title:
+  en: SO
+  hi: SO
+synonyms:
+  en: [sales officer, by so]
+  hi: [सेल्स ऑफिसर]
+  hinglish: [so wise, so ke hisaab se]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, MDD]
+view: ai.v_dealer_mapping
+column: so_code
+alsoOn:
+  - { view: ai.v_target_mdd, column: so_code }
+sqlType: nvarchar(64)
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+hierarchy: true
+nullLabel: { en: UnMapped, hi: अनमैप्ड }
+pii: none

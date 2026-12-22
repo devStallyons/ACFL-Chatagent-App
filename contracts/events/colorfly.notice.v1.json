@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:colorfly:events:notice:v1",
+  "title": "colorfly.notice",
+  "description": "Value of the AG-UI CUSTOM event colorfly.notice (E03 5.5.7). Adding a code is a minor schema version. Unknown fields are allowed.",
+  "type": "object",
+  "required": ["level", "code", "text"],
+  "properties": {
+    "level": { "enum": ["info", "warning"] },
+    "code": {
+      "enum": [
+        "TRUNCATED",
+        "INLINE_LIMIT",
+        "TIER3_UNVERIFIED",
+        "NUMBER_CHECK_FALLBACK",
+        "EMPTY_RESULT",
+        "CHART_SKIPPED",
+        "VALUES_AS_TEXT",
+        "BUDGET_WARNING",
+        "EXPORT_QUEUED",
+        "RESULT_EXPIRED",
+        "SCHEDULE_SKIPPED",
+        "SCHEDULE_FAILED",
+        "SCHEDULE_NO_DATA",
+        "DELIVERY_SENT",
+        "DELIVERY_FAILED"
+      ]
+    },
+    "text": { "type": "string", "maxLength": 300 }
+  }
+}

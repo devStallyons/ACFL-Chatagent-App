@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Only scripts/dev/generate-openapi.sh turns this on: it starts the host during the build. -->
+  <PropertyGroup>
+    <OpenApiGenerateDocuments Condition="'$(OpenApiGenerateDocuments)' == ''">false</OpenApiGenerateDocuments>
+    <OpenApiGenerateDocumentsOptions>--file-name openapi</OpenApiGenerateDocumentsOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../contracts/VERSION" LogicalName="contracts.VERSION" />
+    <EmbeddedResource Include="../../contracts/events/*.json" LogicalName="contracts.events.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AGUI.Abstractions" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" PrivateAssets="all" />
+    <PackageReference Include="OpenTelemetry" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Formatting.Compact" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Colorfly.Agent.Core/Colorfly.Agent.Core.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.Catalogue/Colorfly.Agent.Catalogue.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.SqlGuard/Colorfly.Agent.SqlGuard.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.Infrastructure/Colorfly.Agent.Infrastructure.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.Migrations/Colorfly.Agent.Migrations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Colorfly.Agent.Api.ContractTests" />
+  </ItemGroup>
+
+</Project>

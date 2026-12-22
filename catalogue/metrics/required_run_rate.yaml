@@ -1,0 +1,36 @@
+schemaVersion: 1
+kind: metric
+id: required_run_rate
+version: 1
+status: active
+title:
+  en: Required activation a day
+  hi: लक्ष्य के लिए रोज़ ज़रूरी एक्टिवेशन
+description:
+  en: >-
+    Activation units needed on each day left in the month to reach the target: target minus activation so far,
+    divided by the days of the month after the newest day with data. 0 when the target is reached. Only for a
+    period from the 1st of one month, and only figures by MDD, ASM and SO are possible.
+synonyms:
+  en: [required run rate, run rate, rrr, needed per day, daily need to hit target]
+  hi: [रोज़ कितना बेचना है, लक्ष्य के लिए रोज़]
+  hinglish: [roz kitna bechna hai, target ke liye roz kitna, required run rate kitna hai, daily kitna chahiye]
+exampleQuestions:
+  - How much do we need to sell each day to reach the target?
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: target
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation, target]
+unitScale: units
+derived: { op: run_rate, inputs: [{ metric: activation_volume }, { metric: activation_target_volume }] }
+acrossViews: true
+zeroBaseReason: no_target
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: decimal
+unit: units a day
+maxDateSpanDays: 31
+pii: none

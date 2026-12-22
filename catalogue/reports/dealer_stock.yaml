@@ -1,0 +1,32 @@
+schemaVersion: 1
+kind: report
+id: dealer_stock
+version: 1
+status: active
+title:
+  en: Dealer stock by model
+  hi: मॉडल के अनुसार डीलर स्टॉक
+description:
+  en: "Stock at the dealers by category and model, in units and value, from the newest snapshot."
+synonyms:
+  en: [dealer stock report, stock by model, counter stock list, my stock]
+  hi: [डीलर स्टॉक रिपोर्ट, मेरा स्टॉक]
+  hinglish: [dealer ka stock model wise, mera stock kitna, counter pe kya kya hai]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: stock
+owner: colorfly-catalogue
+grain: "one row per category and model, the most units first"
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [stock_dealer]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [dealer_stock_qty, dealer_stock_value]
+  dimensions: [category, model]
+  sort:
+    - { field: dealer_stock_qty, direction: desc }
+parameters:
+  - { name: dealer, type: lookup, filter: dealer, required: false }
+  - { name: category, type: lookup, filter: category, required: false }
+  - { name: segment, type: lookup, filter: segment, required: false }
+defaultTimeRange: today

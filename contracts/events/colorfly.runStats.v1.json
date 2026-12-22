@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:colorfly:events:runStats:v1",
+  "title": "colorfly.runStats",
+  "description": "Value of the AG-UI CUSTOM event colorfly.runStats (E03 5.5.9). Dev and staging only, never sent in production. Unknown fields are allowed.",
+  "type": "object",
+  "required": [
+    "runId",
+    "llmCalls",
+    "tokensIn",
+    "tokensCacheRead",
+    "tokensCacheWrite",
+    "tokensOut",
+    "costUsd",
+    "queryMs",
+    "serverMs"
+  ],
+  "properties": {
+    "runId": { "type": "string" },
+    "llmCalls": { "type": "integer", "minimum": 0 },
+    "tokensIn": { "type": "integer", "minimum": 0 },
+    "tokensCacheRead": { "type": "integer", "minimum": 0 },
+    "tokensCacheWrite": { "type": "integer", "minimum": 0 },
+    "tokensOut": { "type": "integer", "minimum": 0 },
+    "costUsd": { "description": "US dollars with 5 decimals.", "type": "number", "minimum": 0 },
+    "queryMs": { "description": "Sum of the tenant query durations.", "type": "integer", "minimum": 0 },
+    "serverMs": { "description": "From request accepted to this event.", "type": "integer", "minimum": 0 },
+    "toolCalls": {
+      "description": "Non-sensitive names only: no SQL, no values.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "ms", "outcome"],
+        "properties": {
+          "name": { "type": "string" },
+          "ms": { "type": "integer", "minimum": 0 },
+          "outcome": { "type": "string" }
+        }
+      }
+    }
+  }
+}

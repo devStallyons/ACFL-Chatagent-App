@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: report
+id: dealer_overview
+version: 1
+status: active
+title:
+  en: "Purchases, sell-out and stock by category"
+  hi: "श्रेणी के अनुसार खरीद, बिक्री और स्टॉक"
+description:
+  en: "What was billed, what was sold and what is left in stock, by category. For a dealer this is the own shop."
+synonyms:
+  en: [my shop, dealer overview, what did i buy, my purchases]
+  hi: [मेरी खरीद, मेरी दुकान]
+  hinglish: [maine kya kharida, meri dukaan ka haal, mera purchase kitna]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+owner: colorfly-catalogue
+grain: one row per category and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [tertiary, activation, stock_dealer]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [tertiary_volume, tertiary_value, activation_volume, dealer_stock_qty]
+  dimensions: [category, model]
+parameters:
+  - { name: dealer, type: lookup, filter: dealer, required: false }
+  - { name: category, type: lookup, filter: category, required: false }
+defaultTimeRange: mtd

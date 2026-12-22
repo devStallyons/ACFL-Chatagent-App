@@ -1,0 +1,38 @@
+schemaVersion: 1
+kind: report
+id: model_performance
+version: 1
+status: active
+title:
+  en: Model performance
+  hi: मॉडल प्रदर्शन
+description:
+  en: "Every model with sell-out, billing, selling dealers, dealer stock and days of stock."
+synonyms:
+  en: [focus model report, focus models, model wise report, slow moving models]
+  hi: [फोकस मॉडल रिपोर्ट]
+  hinglish: [model wise sale, focus model ka haal, kaunsa model nahi bik raha]
+exampleQuestions:
+  - Which models have the most days of stock?
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+owner: colorfly-catalogue
+grain: one row per model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation, tertiary, stock_dealer]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [activation_volume, tertiary_volume, wod_sell_out, days_of_stock]
+  dimensions: [model]
+  sort:
+    - { field: activation_volume, direction: desc }
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+  - { name: model, type: lookup, filter: model, required: false }
+  - name: models
+    type: enum
+    filter: focus_model
+    required: false
+    allowedValues:
+      - { value: "1", label: { en: Only focus models, hi: केवल फोकस मॉडल }, synonyms: [focus] }
+defaultTimeRange: mtd

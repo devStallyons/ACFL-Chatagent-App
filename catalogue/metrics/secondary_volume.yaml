@@ -1,0 +1,29 @@
+schemaVersion: 1
+kind: metric
+id: secondary_volume
+version: 1
+status: active
+title:
+  en: Secondary units
+  hi: सेकेंडरी यूनिट
+description:
+  en: Units that the MDD has received from upstream. There is no dealer in this data.
+synonyms:
+  en: [secondary, primary purchase, inward, stock received]
+  hi: [सेकेंडरी, खरीद]
+  hinglish: [maal kitna aaya, kitna stock liya, secondary kitni hui]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: secondary
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [secondary]
+unitScale: units
+expression: { aggregate: sum, column: secondary_qty }
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: int
+unit: units
+allowedFilters: [mdd, model, sku, category, sub_category, segment, sub_segment, network_type, focus_model, price_band, price_split]
+pii: none

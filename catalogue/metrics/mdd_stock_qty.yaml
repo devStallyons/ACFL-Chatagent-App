@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: metric
+id: mdd_stock_qty
+version: 1
+status: active
+title:
+  en: MDD stock units
+  hi: MDD स्टॉक यूनिट
+description:
+  en: Units in the warehouse of the MDD according to the newest stock snapshot.
+synonyms:
+  en: [mdd stock, distributor stock, warehouse stock, godown stock]
+  hi: [MDD स्टॉक, गोदाम स्टॉक]
+  hinglish: [godown me kitna maal, mdd ke paas kitna stock, hamara stock kitna]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: stock
+owner: colorfly-catalogue
+baseView: ai.v_stock_mdd
+grain: one row per snapshot day, MDD and model
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [stock_mdd]
+unitScale: units
+expression: { aggregate: sum, column: stock_qty }
+timeDimension: stock_mdd_date
+defaultTimeRange: today
+type: int
+unit: units
+pii: none

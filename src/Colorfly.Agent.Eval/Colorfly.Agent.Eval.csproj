@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Colorfly.Agent.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Colorfly.Agent.Core/Colorfly.Agent.Core.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.Infrastructure/Colorfly.Agent.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,27 @@
+schemaVersion: 1
+kind: dimension
+id: dealer
+version: 1
+status: active
+title:
+  en: Dealer
+  hi: डीलर
+synonyms:
+  en: [retailer, outlet, counter, shop, by dealer]
+  hi: [डीलर, दुकान]
+  hinglish: [dealer wise, dukaan, counter wise]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+view: ai.v_dealer_mapping
+column: dealer_code
+alsoOn:
+  - { view: ai.v_kpi_daily, column: dealer_code }
+  - { view: ai.v_stock_dealer, column: dealer_code }
+  - { view: ai.v_market_os, column: dealer_code }
+  - { view: ai.v_dealer_day, column: dealer_code }
+  - { view: ai.v_dealer_payout, column: dealer_code }
+sqlType: nvarchar(64)
+filterOps: [eq, ne, in, not_in, contains]
+lookup: { enabled: true, maxValues: 20 }
+hierarchy: true
+nullLabel: { en: UnMapped, hi: अनमैप्ड }
+pii: none

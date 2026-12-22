@@ -1,0 +1,29 @@
+schemaVersion: 1
+kind: report
+id: stock_width
+version: 1
+status: active
+title:
+  en: Dealers with stock by segment
+  hi: सेगमेंट के अनुसार स्टॉक वाले डीलर
+description:
+  en: "How many different dealers hold stock, by category and segment (stock WOD)."
+synonyms:
+  en: [stock wod report, outlets with premium stock, dealers holding stock by segment]
+  hi: [कितने काउंटर पर स्टॉक]
+  hinglish: [kitne counter pe premium stock, kitne dealer ke paas stock, stock wod kitna]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: width
+owner: colorfly-catalogue
+grain: one row per category and segment
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [stock_dealer]
+unitScale: none
+backing:
+  kind: metrics
+  metrics: [wod_stock, dealer_stock_qty]
+  dimensions: [category, segment]
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+  - { name: segment, type: lookup, filter: segment, required: false }
+defaultTimeRange: today

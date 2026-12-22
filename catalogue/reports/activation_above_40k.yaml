@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: report
+id: activation_above_40k
+version: 1
+status: active
+title:
+  en: Activation below and above 40K
+  hi: 40K से कम और ज़्यादा का एक्टिवेशन
+description:
+  en: "Sell-out of phones with a dealer price below and above 40,000 rupees, with the share of each part."
+synonyms:
+  en: [above 40k, below 40k, 40k split, premium share]
+  hi: [40 हज़ार से ऊपर की बिक्री]
+  hinglish: [40k se upar kitna, 40 hazaar se mehnge phone, 40k split dikhao]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: activation
+owner: colorfly-catalogue
+grain: one row for each side of 40K
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [activation_volume, activation_value, activation_share, growth_vs_lmtd]
+  dimensions: [price_split]
+parameters: []
+defaultTimeRange: mtd
+maxDateSpanDays: 31

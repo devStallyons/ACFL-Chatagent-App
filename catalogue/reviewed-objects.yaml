@@ -1,0 +1,62 @@
+# What the catalogue may read. A DBA of the client has to confirm every view: it changes nothing, and its unique keys are
+# right. Until then the entries are placeholders, and only a development environment loads them. To confirm one, set
+# readOnlyReviewed: true, reviewedBy and reviewedOn, and delete developmentPlaceholder.
+schemaVersion: 1
+kind: reviewedObjects
+objects:
+  - name: ai.v_kpi_daily
+    type: view
+    readOnlyReviewed: false
+    developmentPlaceholder: true
+    reviewedBy: NOT REVIEWED - development placeholder
+    reviewedOn: null
+  - name: ai.v_dealer_mapping
+    type: view
+    readOnlyReviewed: false
+    developmentPlaceholder: true
+    reviewedBy: NOT REVIEWED - development placeholder
+    reviewedOn: null
+    uniqueKeys: [[dealer_code]]
+  - name: ai.v_dim_model
+    type: view
+    readOnlyReviewed: false
+    developmentPlaceholder: true
+    reviewedBy: NOT REVIEWED - development placeholder
+    reviewedOn: null
+    uniqueKeys: [[model_code]]
+  - name: ai.v_stock_dealer
+    type: view
+    readOnlyReviewed: false
+    developmentPlaceholder: true
+    reviewedBy: NOT REVIEWED - development placeholder
+    reviewedOn: null
+  - name: ai.v_stock_mdd
+    type: view
+    readOnlyReviewed: false
+    developmentPlaceholder: true
+    reviewedBy: NOT REVIEWED - development placeholder
+    reviewedOn: null
+  - name: ai.v_market_os
+    type: view
+    readOnlyReviewed: false
+    developmentPlaceholder: true
+    reviewedBy: NOT REVIEWED - development placeholder
+    reviewedOn: null
+  - name: ai.v_target_mdd
+    type: view
+    readOnlyReviewed: false
+    developmentPlaceholder: true
+    reviewedBy: NOT REVIEWED - development placeholder
+    reviewedOn: null
+  - name: ai.v_dealer_day
+    type: view
+    readOnlyReviewed: false
+    developmentPlaceholder: true
+    reviewedBy: NOT REVIEWED - development placeholder
+    reviewedOn: null
+  - name: ai.v_dealer_payout
+    type: view
+    readOnlyReviewed: false
+    developmentPlaceholder: true
+    reviewedBy: NOT REVIEWED - development placeholder
+    reviewedOn: null

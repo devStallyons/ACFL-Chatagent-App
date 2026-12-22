@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:colorfly:events:interpretation:v1",
+  "title": "colorfly.interpretation",
+  "description": "Value of the AG-UI CUSTOM event colorfly.interpretation (E03 5.5.1). kpi, scope, unit and dataAsOf are optional here and always sent on data answers. Unknown fields are allowed.",
+  "type": "object",
+  "required": ["text", "tier", "tierLabel", "specSummary", "dateRange", "catalogueVersion"],
+  "properties": {
+    "text": { "type": "string", "maxLength": 700 },
+    "tier": { "type": "integer", "minimum": 1, "maximum": 3 },
+    "tierLabel": {
+      "type": "string",
+      "description": "Report, Defined metric, or Generated, not verified."
+    },
+    "specSummary": {
+      "type": "object",
+      "required": ["kind", "id", "title", "measures", "dimensions", "filters", "changed"],
+      "properties": {
+        "kind": { "enum": ["report", "metric", "sql"] },
+        "id": { "type": ["string", "null"] },
+        "title": { "type": "string" },
+        "measures": { "type": "array", "items": { "type": "string" } },
+        "dimensions": { "type": "array", "items": { "type": "string" } },
+        "filters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["field", "label", "op", "values"],
+            "properties": {
+              "field": { "type": "string" },
+              "label": { "type": "string" },
+              "op": { "enum": ["eq", "in", "between", "gte", "lte"] },
+              "values": { "type": "array" }
+            }
+          }
+        },
+        "changed": {
+          "description": "Follow-up edits to the previous question.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["what", "from", "to"],
+            "properties": { "what": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "dateRange": {
+      "description": "Inclusive range, or null.",
+      "type": ["object", "null"],
+      "required": ["from", "to", "tz"],
+      "properties": {
+        "from": { "$ref": "#/$defs/date" },
+        "to": { "$ref": "#/$defs/date" },
+        "tz": { "const": "Asia/Kolkata" }
+      }
+    },
+    "catalogueVersion": { "type": "string" },
+    "kpi": {
+      "type": ["object", "null"],
+      "required": ["id", "label", "reason"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Two KPIs may be joined with +, for example tertiary+activation."
+        },
+        "label": { "type": "string" },
+        "reason": { "enum": ["named", "role_default"] }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": ["role", "userCode", "node"],
+      "properties": {
+        "role": {
+          "enum": ["ADMIN", "SH", "BM", "ZM", "ZSM", "ASM", "ABM", "SO", "TSE", "MDD", "SMD", "DEALER"]
+        },
+        "userCode": { "type": "string" },
+        "node": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "unit": {
+      "description": "One entry per measure.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "unit", "displayScale"],
+        "properties": {
+          "field": { "type": "string" },
+          "unit": { "type": "string" },
+          "displayScale": { "enum": ["Cr", "lakh", "INR", null] }
+        }
+      }
+    },
+    "dataAsOf": {
+      "description": "One entry per dataset used; asOf is null when the dataset has no freshness row.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["dataset", "asOf"],
+        "properties": {
+          "dataset": { "type": "string" },
+          "asOf": { "anyOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] }
+        }
+      }
+    },
+    "staleWarning": {
+      "type": ["object", "null"],
+      "required": ["datasets", "maxAgeDays"],
+      "properties": {
+        "datasets": { "type": "array", "items": { "type": "string" } },
+        "maxAgeDays": { "type": "integer" }
+      }
+    }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+  }
+}

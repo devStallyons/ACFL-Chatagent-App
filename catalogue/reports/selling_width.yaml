@@ -1,0 +1,29 @@
+schemaVersion: 1
+kind: report
+id: selling_width
+version: 1
+status: active
+title:
+  en: Dealers selling by segment
+  hi: सेगमेंट के अनुसार बेचने वाले डीलर
+description:
+  en: "How many different dealers had an activation, by category and segment (width of distribution, sell-out)."
+synonyms:
+  en: [sell-out wod by segment, outlets that sold, selling counters]
+  hi: [कितने काउंटर पर बिके]
+  hinglish: [kitne counter pe bike, kitne dealer ne becha, kitne outlet pe sale hui]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: width
+owner: colorfly-catalogue
+grain: one row per category and segment
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: none
+backing:
+  kind: metrics
+  metrics: [wod_sell_out]
+  dimensions: [category, segment]
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+  - { name: segment, type: lookup, filter: segment, required: false }
+defaultTimeRange: mtd

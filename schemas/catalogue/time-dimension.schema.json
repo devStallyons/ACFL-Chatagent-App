@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "time-dimension.schema.json",
+  "title": "catalogue/time/<id>.yaml",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "id", "view", "column", "sqlType", "timezone", "grains"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "kind": { "const": "timeDimension" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "view": { "$ref": "common.schema.json#/$defs/object" },
+    "column": { "$ref": "common.schema.json#/$defs/column" },
+    "sqlType": { "$ref": "common.schema.json#/$defs/sqlType" },
+    "mode": { "enum": ["range", "snapshot", "month_text"] },
+    "snapshotKey": { "$ref": "common.schema.json#/$defs/column" },
+    "timezone": { "const": "Asia/Kolkata" },
+    "grains": { "type": "array", "uniqueItems": true, "items": { "enum": ["day", "week", "month", "quarter", "fy"] } }
+  }
+}

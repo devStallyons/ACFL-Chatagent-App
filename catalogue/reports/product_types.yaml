@@ -1,0 +1,43 @@
+schemaVersion: 1
+kind: report
+id: product_types
+version: 1
+status: active
+title:
+  en: Product types
+  hi: प्रोडक्ट के प्रकार
+description:
+  en: >-
+    The types of products: one row per category and sub-category of the product list with its number of models. Answers
+    how many types there are and which ones, for example of accessories. No units, no stock and no sales.
+synonyms:
+  en: [product types, types of products, how many types, kinds of products, sub-categories, types of accessories, product mix]
+  hi: [प्रोडक्ट के प्रकार, कितने प्रकार]
+  hinglish: [kitne type ke product, kaun kaun se type, product ke type, accessories ke type]
+exampleQuestions:
+  - How many types of accessories do we have?
+  - Kitne type ke product hain?
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+owner: colorfly-catalogue
+grain: one row per category and sub-category, with the number of model codes
+scopeColumn: { column: null, keyType: none, mode: unscoped }
+freshnessDataset: [price_list]
+unitScale: none
+backing:
+  kind: view
+  object: ai.v_dim_model
+  count: models
+  defaultOrder:
+    - { column: category, direction: asc }
+    - { column: models, direction: desc }
+parameters:
+  - name: category
+    description: A category, or several with commas between them, for example "Accessories, Wearable".
+    type: lookup
+    filter: category
+    op: in
+    required: false
+output:
+  - { name: category, label: { en: Category, hi: श्रेणी }, type: string, pii: none }
+  - { name: sub_category, label: { en: Sub-category, hi: उप-श्रेणी }, type: string, pii: none }
+  - { name: models, label: { en: Models, hi: मॉडल }, type: int, unit: models, pii: none }

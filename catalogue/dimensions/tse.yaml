@@ -1,0 +1,21 @@
+schemaVersion: 1
+kind: dimension
+id: tse
+version: 1
+status: active
+title:
+  en: TSE
+  hi: TSE
+synonyms:
+  en: [territory sales executive, by tse]
+  hi: [टीएसई]
+  hinglish: [tse wise, tse ke hisaab se]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD]
+view: ai.v_dealer_mapping
+column: tse_code
+sqlType: nvarchar(64)
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+hierarchy: true
+nullLabel: { en: UnMapped, hi: अनमैप्ड }
+pii: none

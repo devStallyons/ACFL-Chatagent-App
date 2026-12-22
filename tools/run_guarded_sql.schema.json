@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sql", "purpose"],
+  "properties": {
+    "sql": { "type": "string", "minLength": 1, "maxLength": 8000, "description": "One SELECT statement in T-SQL" },
+    "purpose": { "type": "string", "minLength": 5, "maxLength": 300, "description": "What the query calculates, in a few words the user understands; it is shown to the user" },
+    "exampleIds": { "type": "array", "maxItems": 5, "description": "Ids of the examples you followed", "items": { "type": "string", "maxLength": 64 } },
+    "display": { "$ref": "#/$defs/Display" }
+  }
+}

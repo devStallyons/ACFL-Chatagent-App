@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: metric
+id: tertiary_value
+version: 1
+status: active
+title:
+  en: Tertiary value
+  hi: टर्शियरी मूल्य
+description:
+  en: Value in rupees that the MDD has billed to dealers.
+synonyms:
+  en: [tertiary value, billing value, sell-in value, purchase value]
+  hi: [टर्शियरी वैल्यू, बिलिंग राशि]
+  hinglish: [billing ki value, kitne ki billing hui, dealer ko kitne ka maal diya]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: tertiary
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [tertiary]
+unitScale: INR
+expression: { aggregate: sum, column: tertiary_value }
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: currency
+unit: INR
+pii: none

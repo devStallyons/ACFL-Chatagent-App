@@ -1,0 +1,23 @@
+schemaVersion: 1
+kind: dimension
+id: asm
+version: 1
+status: active
+title:
+  en: ASM
+  hi: ASM
+synonyms:
+  en: [area sales manager, by asm, area]
+  hi: [एरिया मैनेजर]
+  hinglish: [asm wise, asm ke hisaab se, area wise]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ABM, ASM, MDD]
+view: ai.v_dealer_mapping
+column: asm_code
+alsoOn:
+  - { view: ai.v_target_mdd, column: asm_code }
+sqlType: nvarchar(64)
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+hierarchy: true
+nullLabel: { en: UnMapped, hi: अनमैप्ड }
+pii: none

@@ -1,0 +1,35 @@
+schemaVersion: 1
+kind: metric
+id: projection_month_end
+version: 1
+status: active
+title:
+  en: Projected month-end activation
+  hi: महीने के अंत का अनुमानित एक्टिवेशन
+description:
+  en: >-
+    Activation units that the month ends with if the rest goes on like the days so far: units so far, divided by the
+    days with data, times the days of the month. To be confirmed.
+synonyms:
+  en: [projection, expected closing, month end estimate, run rate closing, expected achievement]
+  hi: [महीने का अनुमान]
+  hinglish: [month end tak kitna hoga, closing kitni hogi, kitne pe band hoga]
+exampleQuestions:
+  - Where will we close this month?
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: activation
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: units
+derived: { op: projection, inputs: [{ metric: activation_volume }] }
+zeroBaseReason: no_sales
+openDecision: DR-0223
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: int
+unit: units
+maxDateSpanDays: 31
+pii: none

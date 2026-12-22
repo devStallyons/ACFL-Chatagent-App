@@ -1,0 +1,5 @@
+# Version of the content: raise the first number for a removed or changed meaning, the second for a new entry, the third for
+# words and labels (BR-CAT-E06-11). The agent adds a hash of the files.
+schemaVersion: 1
+kind: catalogue
+version: 1.3.0

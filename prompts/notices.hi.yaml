@@ -1,0 +1,79 @@
+# Needs a review by a native speaker before the MVP.
+number_check: केवल आँकड़े दिखाए जा रहे हैं; सारांश की पुष्टि नहीं हो सकी।
+tier3: यह जवाब जनरेट की गई क्वेरी से है, जिसकी जाँच किसी ने नहीं की है। इन आँकड़ों पर काम करने से पहले इन्हें जाँच लें।
+truncated: पहली {rows} पंक्तियाँ दिखाई जा रही हैं। 1,00,000 पंक्तियों तक पाने के लिए एक्सपोर्ट माँगें।
+inline_limit: "{total} में से {shown} पंक्तियाँ दिखाई जा रही हैं।"
+values_as_text: कुछ मान संख्या के लिए बहुत बड़े हैं और टेक्स्ट के रूप में दिखाए गए हैं।
+
+empty: "{what} के लिए कोई डेटा नहीं मिला।"
+empty_plain: कोई डेटा नहीं मिला।
+not_loaded: "{period} के लिए {dataset} डेटा लोड नहीं हुआ है।"
+newest_data: "{dataset} का सबसे नया डेटा {day} का है।"
+period: "{from} से {to}"
+
+no_target: टारगेट तय नहीं है
+no_base: "नया, {period} में कोई आधार नहीं"
+no_base_plain: नया, तुलना का आधार नहीं
+no_sales: "{period} में कोई बिक्री नहीं"
+no_sales_plain: कोई बिक्री नहीं
+no_sales_30_days: 30 दिनों में कोई सेल-आउट नहीं
+no_target_text: "{month} के लिए कोई टारगेट अपलोड नहीं हुआ है।"
+
+other: अन्य
+chart_title: "{x} के अनुसार {measure}"
+chart_title_series: "{x} और {series} के अनुसार {measure}"
+chart_top: "({count} में से शीर्ष {shown})"
+chart_bar: "बार चार्ट: {title}।"
+chart_line: "लाइन चार्ट: {title}।"
+chart_pie: "पाई चार्ट: {title}।"
+chart_stackedBar: "स्टैक्ड बार चार्ट: {title}।"
+chart_points: "{count} श्रेणियाँ। सबसे ज़्यादा: {high} {highValue}। सबसे कम: {low} {lowValue}।"
+chart_points_total: "{count} श्रेणियाँ। सबसे ज़्यादा: {high} {highValue}। सबसे कम: {low} {lowValue}, कुल {total}।"
+chart_skipped: चार्ट के लिए बहुत ज़्यादा बिंदु हैं; कृपया तालिका देखें।
+
+export_ready: आपकी फ़ाइल तैयार है।
+export_truncated: "फ़ाइल में पहली {rows} पंक्तियाँ हैं; बाकी और भी हैं। सब पाने के लिए छोटी अवधि या कोई फ़िल्टर चुनें।"
+export_large: "बड़ी फ़ाइल तैयार हो रही है ({rows} पंक्तियाँ)। इसमें एक मिनट तक लग सकता है।"
+export_large_more: "बड़ी फ़ाइल तैयार हो रही है ({rows} से ज़्यादा पंक्तियाँ)। इसमें एक मिनट तक लग सकता है।"
+export_queued: यह दूसरी फ़ाइलों के पीछे कतार में (queued) है, इसलिए थोड़ा ज़्यादा समय लग सकता है।
+export_later: फ़ाइल तैयार होते ही इस चैट में आ जाएगी।
+export_failed: फ़ाइल नहीं बन सकी। कृपया फिर से कोशिश करें।
+export_report: रिपोर्ट
+export_interpretation: सवाल की समझ
+export_tier: स्रोत
+export_period: अवधि
+export_filters: फ़िल्टर
+export_company: कंपनी
+export_generated: बनाने का समय
+export_rows: पंक्तियाँ
+export_cut: अधूरी
+export_yes: हाँ
+export_no: नहीं
+export_catalogue: कैटलॉग संस्करण
+export_reference: संदर्भ
+export_subtitle: "{company} · बनाने का समय {time}"
+export_doc_rows: "{rows} में से {shown} पंक्तियाँ दिखाई गई हैं। पूरा डेटा Excel में माँगें।"
+export_doc_columns: "{columns} में से {shown} कॉलम दिखाए गए हैं। पूरा डेटा Excel में माँगें।"
+export_chart_unavailable: चार्ट उपलब्ध नहीं
+export_page: "पेज {page} / {pages}"
+export_ref: "संदर्भ {reference}"
+
+dataset_activation: एक्टिवेशन
+dataset_tertiary: टर्शियरी
+dataset_secondary: सेकेंडरी
+dataset_target: टारगेट
+dataset_stock_dealer: डीलर स्टॉक
+dataset_stock_mdd: MDD स्टॉक
+dataset_market_os: मार्केट आउटस्टैंडिंग
+dataset_price_list: प्राइस लिस्ट
+
+# "यह कैसे निकाला?" (E08 UC-ANS-04). SQL अलग टेक्स्ट में आता है, जो "SQL:" से शुरू होता है।
+explain_none: इस बातचीत में समझाने के लिए कोई पिछला जवाब नहीं है।
+explain_report: "स्रोत: सत्यापित रिपोर्ट \"{title}\"। यह {source} से पढ़ती है।"
+explain_metrics: "स्रोत: कैटलॉग के तय मेट्रिक।"
+explain_metric: "{name}: {description}।"
+explain_metric_unit: "{name}: {description} ({unit})।"
+explain_grouping: "इनके हिसाब से: {dims}।"
+explain_filters: "फ़िल्टर: {filters}।"
+explain_sql: "स्रोत: AI द्वारा \"{purpose}\" के लिए लिखी गई क्वेरी। जनरेट की गई, जाँची नहीं गई।"
+sql_hidden: आपकी भूमिका के लिए क्वेरी का टेक्स्ट नहीं दिखाया जाता।

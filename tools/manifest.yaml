@@ -1,0 +1,102 @@
+# Tools of the agent in the order in which the model gets them (E05 section 5.1). The order is part of the cached prefix:
+# add a new tool at its place and raise the version. A run is offered a tool only when a backend is registered for it.
+#
+# kind: metadata (several per step), data (one per step), output, control (handled by the loop, needs no backend)
+# tier3_only: only for roles that may use Tier 3
+# strict: the API enforces the schema. All strict schemas of a request together may have 24 optional fields, and the
+#   API refuses a set that is too complex for it even below that. So the tools with the most optional fields are not
+#   strict, and the tools of a Tier 3 role add no strict schema. The agent checks the arguments of every tool again.
+version: v1.4
+tools:
+  - name: search_catalogue
+    kind: metadata
+    strict: true
+    description: >-
+      Finds reports and metrics for a question. Call it first for every new question about figures. Returns up to 5
+      entries with id, description, parameters or dimensions, and a score from 0 to 1. `tier3Allowed` says whether SQL is
+      possible because nothing fits; then `tier3Context` has the views, examples and rules. An `ambiguity` in the result
+      means that two entries fit equally well: ask the user.
+  - name: answer_with_report
+    kind: data
+    strict: false
+    description: >-
+      Runs a report of the catalogue and stores its result. Use it when a report answers the question. Parameters are the
+      ones the catalogue search has returned. Returns the columns, the row count, totals per column, up to 20 sample rows
+      and a handle of the whole result.
+  - name: query_metric
+    kind: data
+    strict: true
+    description: >-
+      Calculates defined metrics, grouped and filtered by dimensions. Use it when no report fits but the catalogue has the
+      metric. Metrics and dimensions are ids from the catalogue search. Returns the same as answer_with_report.
+  - name: lookup_values
+    kind: metadata
+    strict: true
+    description: >-
+      Finds the stored names for a word of the user, for example a model, dealer or branch. Call it before you filter by a
+      name. Use the dimension `place` for every place name. Returns up to 20 values; an `ambiguity` means that none or
+      several fit: ask the user.
+  - name: refine_last_query
+    kind: data
+    strict: false
+    description: >-
+      Changes the last query of this conversation and runs it again. Use it for a follow-up such as "only Mumbai", "by
+      week" or "for last month". Give only what changes; at least one change is needed. It does not work for a query that
+      was written as SQL. Returns the same as answer_with_report.
+  - name: run_guarded_sql
+    kind: data
+    tier3_only: true
+    strict: false
+    description: >-
+      Runs one SELECT statement in T-SQL on the views of `tier3Context`. Only after a catalogue search that returned
+      `tier3Allowed: true`. The statement is checked first; on an error, correct it as the message says. The number of
+      corrections is limited. Returns the same as answer_with_report.
+  - name: create_export
+    kind: output
+    strict: true
+    description: >-
+      Makes an Excel, CSV, Word or PDF file of a stored result of this conversation. Use it only when the user asks for a
+      file, Excel, Word, PDF or a download. The user gets the file next to your answer.
+  - name: propose_delivery
+    kind: output
+    strict: true
+    description: >-
+      Proposes to send a stored result as a file to the user by email or WhatsApp. Use it only when the user asks to mail,
+      send or WhatsApp a report. The recipient is always self: the user's own verified contact. Nothing is sent until the
+      user approves the card; the run ends with the proposal. Tell the user in one sentence what will be sent where.
+  - name: propose_schedule
+    kind: output
+    strict: false
+    description: >-
+      Proposes to send a report again and again by email or WhatsApp: daily, weekly or monthly at a time in India. Use it
+      only when the user asks for a recurring report. specSource last_query schedules the last query of this
+      conversation; report schedules a report of the catalogue. Relative periods such as this month are worked out again
+      at each run. The recipient is always self. Nothing is scheduled until the user approves the card; the run ends with
+      the proposal. Tell the user in one sentence what will be sent when.
+  - name: list_schedules
+    kind: metadata
+    strict: false
+    description: >-
+      Lists the user's scheduled reports with id, title, recurrence, next run, channel and status. Use it when the user
+      asks about their schedules, and before propose_stop_schedule.
+  - name: propose_stop_schedule
+    kind: output
+    strict: false
+    description: >-
+      Proposes to stop scheduled reports of the user, by the ids from list_schedules. Nothing changes until the user
+      approves the card; the run ends with the proposal.
+  - name: ask_clarification
+    kind: control
+    strict: true
+    description: >-
+      Asks the user one question and ends the run. Use it when two readings of the question give different figures and
+      neither the run context nor the definitions settle it, or when a tool result has an `ambiguity`. Offer up to four
+      choices. It is not possible after data has been read.
+  - name: explain_last_answer
+    kind: metadata
+    strict: true
+    description: >-
+      Explains how the last answer of this conversation was calculated: its report, its metrics with their definitions,
+      or the SQL. Use it when the user asks how a figure was calculated or where it comes from ("how was this
+      calculated?", "yeh kaise nikala?"). It runs no query and takes no arguments. The user gets the explanation, and the
+      run ends with it.

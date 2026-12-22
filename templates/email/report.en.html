@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>{{title}}</title></head>
+<body style="font-family:Arial,Helvetica,sans-serif;color:#1f2933;max-width:640px">
+<h2 style="font-size:18px;margin:0 0 8px">{{title}}</h2>
+{{#interpretation}}<p style="margin:0 0 8px">{{interpretation}}</p>{{/interpretation}}
+<p style="margin:0 0 8px"><strong>{{tierLabel}}</strong> &middot; {{rows}}{{#period}} &middot; {{period}}{{/period}}</p>
+{{#narrative}}<p style="margin:0 0 12px">{{narrative}}</p>{{/narrative}}
+{{#chart}}<p><img src="cid:{{chart}}" alt="{{title}}" style="max-width:100%"></p>{{/chart}}
+<p style="margin:0 0 8px">{{generated}}</p>
+{{#attached}}<p style="margin:0 0 8px">{{attached}}</p>{{/attached}}
+{{#linkUrl}}<p style="margin:0 0 8px"><a href="{{linkUrl}}">{{linkText}}</a></p>{{/linkUrl}}
+<hr style="border:none;border-top:1px solid #d9dee3">
+<p style="font-size:12px;color:#52606d">{{footer}}</p>
+{{#unsubscribeUrl}}<p style="font-size:12px"><a href="{{unsubscribeUrl}}">{{unsubscribeText}}</a></p>{{/unsubscribeUrl}}
+</body>
+</html>

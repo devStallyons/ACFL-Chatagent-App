@@ -1,0 +1,33 @@
+schemaVersion: 1
+kind: metric
+id: dealer_count
+version: 1
+status: active
+title:
+  en: Dealer count
+  hi: डीलरों की संख्या
+description:
+  en: >-
+    Number of mapped dealers, by today's mapping: a dealer mapped this month counts in earlier months too. Dealers that
+    sold without a mapping are not counted. It must never be added up over groups.
+synonyms:
+  en: [how many dealers, number of dealers, total dealers, dealer count, mapped dealers, dealer base]
+  hi: [कितने डीलर हैं, कुल डीलर]
+  hinglish: [kitne dealer hain, total dealer kitne, mere kitne dealer, dealer count batao]
+exampleQuestions:
+  - kitne dealer hain?
+  - How many dealers does each ASM have?
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: width
+owner: colorfly-catalogue
+baseView: ai.v_dealer_day
+grain: one row per mapped dealer and day
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: none
+expression: { aggregate: count_distinct, column: dealer_code }
+timeDimension: dealer_day
+defaultTimeRange: mtd
+type: int
+unit: dealers
+pii: none

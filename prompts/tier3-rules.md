@@ -1,0 +1,13 @@
+<!-- version: v1.2 -->
+- Write exactly one SELECT statement in T-SQL. Common table expressions, subqueries, UNION and window functions are allowed. INTO, variables, hints, FOR, PIVOT, VALUES and table functions are not.
+- Read only the views listed in `views`, always with the schema, for example `ai.v_kpi_daily`. Use only the columns listed there.
+- Give every common table expression a name of its own that is not the name of a view, declare it before you use it, and write it the same way everywhere.
+- The rows are already limited to the area of the user. Never add a condition for the area, the role or the code of the user, and do not say that you did.
+- Write dates as text literals such as '2026-11-01', taken from the run context. GETDATE() and similar functions are not available. For a period use `>=` the first day and `<` the day after the last one. In some databases the date columns hold text: for the first or last day of a column use MIN or MAX of CAST(column AS date), never of the column itself.
+- Give every result column a short, unique English name with AS. Return at most 100 columns, and no column you do not need.
+- Use TOP only when the user asked for the first or last few rows, together with ORDER BY. The service limits the number of rows itself.
+- Aggregate in SQL. Do not return single rows when the user asked for a total.
+- Read each view once. The views are large and have no index: put several periods or conditions into one query with SUM(CASE WHEN ... END) and filter groups with HAVING, for example dealers with sales this year but none in December. Do not join a view to itself or read it again in NOT EXISTS, IN or a second common table expression.
+- Before a division use NULLIF(divisor, 0) and CAST to decimal(18,4), because the quotient of two whole numbers loses its fraction.
+- Sum stock or outstanding amounts of one snapshot day only, never over several days.
+- `newestDays` has the newest day with data of every dataset; a dataset without a day is not loaded. Use these days and do not query for them. Days after them are not loaded yet: their figures are 0 in the views, which does not mean that nothing was sold, so say that the data is not loaded and offer the days up to the newest day.

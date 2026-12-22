@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["query", "kind"],
+  "properties": {
+    "query": { "type": "string", "minLength": 1, "maxLength": 300, "description": "The question in the user's words, or rephrased in English" },
+    "kind": { "type": "string", "enum": ["report", "metric", "any"] }
+  }
+}

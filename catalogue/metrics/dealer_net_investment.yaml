@@ -1,0 +1,31 @@
+schemaVersion: 1
+kind: metric
+id: dealer_net_investment
+version: 1
+status: active
+title:
+  en: Dealer net investment
+  hi: डीलर शुद्ध निवेश
+description:
+  en: >-
+    Value of the stock at the dealer minus what the dealer still owes, in rupees. Below 0 the dealer owes more than the
+    stock is worth.
+synonyms:
+  en: [net investment, dealer investment, stock minus outstanding]
+  hi: [शुद्ध निवेश]
+  hinglish: [dealer ka net investment, stock minus baki, dealer pe kitna paisa fansa]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: investment
+owner: colorfly-catalogue
+baseView: ai.v_stock_dealer
+grain: one row per snapshot day, dealer and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [stock_dealer, market_os]
+unitScale: INR
+derived: { op: difference, inputs: [{ metric: dealer_stock_value }, { metric: market_os }] }
+acrossViews: true
+timeDimension: stock_dealer_date
+defaultTimeRange: today
+type: currency
+unit: INR
+pii: none

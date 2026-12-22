@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resultHandle", "format"],
+  "properties": {
+    "resultHandle": { "type": "string", "maxLength": 64, "pattern": "^rs_[0-9A-HJKMNP-TV-Z]{26}$", "description": "Handle of a result: from a data query of this run, or the one in last_query" },
+    "format": { "type": "string", "enum": ["xlsx", "csv", "docx", "pdf"], "description": "xlsx and csv hold all rows; docx and pdf at most 500 rows and 12 columns" },
+    "includeChart": { "type": "boolean", "description": "Only for docx and pdf" }
+  }
+}

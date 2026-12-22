@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:colorfly:events:clarification:v1",
+  "title": "colorfly.clarification",
+  "description": "Value of the AG-UI CUSTOM event colorfly.clarification (E03 5.5.5). The reply echoes clarificationId and the option id in forwardedProps.colorfly.clarification. Unknown fields are allowed.",
+  "type": "object",
+  "required": ["clarificationId", "messageId", "question", "options", "allowFreeText"],
+  "properties": {
+    "clarificationId": { "type": "string", "pattern": "^cl_[0-9A-Za-z]+$" },
+    "messageId": { "type": "string" },
+    "question": { "type": "string", "maxLength": 300 },
+    "options": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "allowFreeText": { "type": "boolean" }
+  }
+}

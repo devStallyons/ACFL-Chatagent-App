@@ -1,0 +1,33 @@
+schemaVersion: 1
+kind: metric
+id: dealers_not_selling
+version: 1
+status: active
+title:
+  en: Inactive dealers
+  hi: निष्क्रिय डीलर
+description:
+  en: >-
+    Inactive dealers: mapped dealers with no activation in the whole period, by today's mapping. A dealer with only
+    returns counts as inactive. It must never be added up over groups.
+synonyms:
+  en: [inactive dealers, dealers that did not sell, zero sale dealers]
+  hi: [निष्क्रिय डीलर, बिना बिक्री वाले डीलर]
+  hinglish: [kitne dealer ne nahi becha, kitne dealer inactive hain, kaun se dealer band hain]
+exampleQuestions:
+  - Is mahine kitne dealer inactive hain?
+  - Inactive dealers by ASM this month
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: width
+owner: colorfly-catalogue
+baseView: ai.v_dealer_day
+grain: one row per mapped dealer and day
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: none
+derived: { op: difference, inputs: [{ metric: dealer_count }, { metric: dealers_selling }] }
+timeDimension: dealer_day
+defaultTimeRange: mtd
+type: int
+unit: dealers
+pii: none

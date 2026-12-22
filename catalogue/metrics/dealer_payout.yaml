@@ -1,0 +1,33 @@
+schemaVersion: 1
+kind: metric
+id: dealer_payout
+version: 1
+status: active
+title:
+  en: Dealer payout
+  hi: डीलर पेआउट
+description:
+  en: >-
+    Money the dealers earned from schemes and other payouts in the months of the period, in rupees, from the portal's
+    payout upload. It covers the month of the upload and the six months before it.
+synonyms:
+  en: [payout, dealer payout, scheme payout, incentive, earnings of the dealer]
+  hi: [पेआउट, डीलर पेआउट]
+  hinglish: [mera payout kitna, payout kitna mila, scheme ka paisa kitna, dealer ko kitna payout]
+exampleQuestions:
+  - Pichle mahine mera payout kitna tha?
+  - Payout by dealer last month
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: payout
+owner: colorfly-catalogue
+baseView: ai.v_dealer_payout
+grain: one row per month, dealer and payout type
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [payout]
+unitScale: INR
+expression: { aggregate: sum, column: payout_amount }
+timeDimension: payout_month
+defaultTimeRange: last_month
+type: currency
+unit: INR
+pii: none

@@ -1,0 +1,10 @@
+# Areas that the first release must not answer (DR-0226). Validation fails when an id, a title or a column fits a pattern.
+schemaVersion: 1
+kind: excludedAreas
+areas:
+  - { id: attendance, patterns: ['attend', 'punch', '(^|[^a-z])leave([^a-z]|$)'] }
+  - { id: salary, patterns: ['salar', 'payroll', 'payslip'] }
+  - { id: expenses, patterns: ['expense', 'reimburs', 'conveyance'] }
+  - { id: staff_data, patterns: ['employee', '(^|[^a-z])hr([^a-z]|$)', 'resign', 'joining'] }
+  - { id: identity_documents, patterns: ['kyc', 'aadhaar', 'aadhar', '(^|[^a-z])pan([^a-z]|$)', 'bank_?acc'] }
+  - { id: query_report, patterns: ['query_?report'] }

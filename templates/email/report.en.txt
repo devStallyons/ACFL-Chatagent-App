@@ -1,0 +1,14 @@
+{{title}}
+{{#interpretation}}{{interpretation}}
+{{/interpretation}}{{tierLabel}} - {{rows}}{{#period}} - {{period}}{{/period}}
+{{#narrative}}
+{{narrative}}
+{{/narrative}}
+{{generated}}
+{{#attached}}{{attached}}
+{{/attached}}{{#linkUrl}}{{linkLine}}
+{{/linkUrl}}
+--
+{{footer}}
+{{#unsubscribeUrl}}{{unsubscribeLine}}
+{{/unsubscribeUrl}}

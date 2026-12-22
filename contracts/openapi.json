@@ -1,0 +1,2696 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Colorfly AI reporting agent",
+    "version": "1.8.0"
+  },
+  "paths": {
+    "/v1/agent/runs": {
+      "post": {
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Ask a question and receive the answer as AG-UI events",
+        "description": "The stream ends with exactly one RUN_FINISHED or RUN_ERROR. The colorfly.* events are described in contracts/events. 429 and 503 have a Retry-After header.",
+        "operationId": "startRun",
+        "parameters": [
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "An AG-UI RunAgentInput of at most 65,536 bytes. Fields that are not listed are accepted and ignored.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "threadId",
+                  "runId",
+                  "messages"
+                ],
+                "type": "object",
+                "properties": {
+                  "threadId": {
+                    "pattern": "^[A-Za-z0-9_-]{8,64}$",
+                    "type": "string",
+                    "description": "Id of the conversation: a new one starts a thread."
+                  },
+                  "runId": {
+                    "pattern": "^[A-Za-z0-9_-]{8,64}$",
+                    "type": "string",
+                    "description": "A new id for every run, also when a question is asked again."
+                  },
+                  "messages": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "id",
+                        "role",
+                        "content"
+                      ],
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "pattern": "^[A-Za-z0-9_-]{8,64}$",
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "content": {}
+                      }
+                    },
+                    "description": "Only the last message is read; it must have the role user. Its content is the question, 1 to 2,000 characters: a string, or an array of text parts {\"type\":\"text\",\"text\":\"...\"}. The server has the earlier messages."
+                  },
+                  "forwardedProps": {
+                    "type": "object",
+                    "properties": {
+                      "colorfly": {
+                        "type": "object",
+                        "properties": {
+                          "inputMode": {
+                            "pattern": "^(text|voice)$",
+                            "type": [
+                              "null",
+                              "string"
+                            ],
+                            "description": "text or voice; text when missing."
+                          },
+                          "transcriptionId": {
+                            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                            "type": [
+                              "null",
+                              "string"
+                            ],
+                            "description": "The transcription the question came from."
+                          },
+                          "clarification": {
+                            "required": [
+                              "clarificationId"
+                            ],
+                            "type": "object",
+                            "properties": {
+                              "clarificationId": {
+                                "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                                "type": "string"
+                              },
+                              "optionId": {
+                                "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                                "type": [
+                                  "null",
+                                  "string"
+                                ],
+                                "description": "The chosen option; null for free text."
+                              }
+                            }
+                          },
+                          "resync": {
+                            "type": [
+                              "null",
+                              "boolean"
+                            ],
+                            "description": "true when the app lost its copy of the thread: MESSAGES_SNAPSHOT with the last 20 text messages before this run follows RUN_STARTED."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agent/runs/{runId}/cancel": {
+      "post": {
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Stop a running answer",
+        "description": "202 when the run is being stopped, 200 with its final state when it had already ended. 429 has a Retry-After header.",
+        "operationId": "cancelRun",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelBody"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/feedback": {
+      "post": {
+        "tags": [
+          "Feedback"
+        ],
+        "summary": "Rate an answer with a thumb up or down",
+        "description": "One rating per run: sending it again replaces the first one. 400 while the run is still running and after it was cancelled. 429 has a Retry-After header.",
+        "operationId": "sendFeedback",
+        "parameters": [
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The rating. Fields that are not listed are ignored.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "runId",
+                  "rating"
+                ],
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "pattern": "^[A-Za-z0-9_-]{8,64}$",
+                    "type": "string",
+                    "description": "The run whose answer is rated. It must be one of the same user."
+                  },
+                  "rating": {
+                    "pattern": "^(up|down)$",
+                    "type": "string"
+                  },
+                  "comment": {
+                    "maxLength": 1000,
+                    "type": [
+                      "null",
+                      "string"
+                    ],
+                    "description": "What was good or wrong, in the words of the user."
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/files/{fileId}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Download a file of an answer",
+        "description": "Only for the user who asked for it. 404 is the same for a file that is unknown, expired, deleted or of somebody else. 429 has a Retry-After header.",
+        "operationId": "downloadFile",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/confirmations/{confirmationId}": {
+      "post": {
+        "tags": [
+          "Confirmations"
+        ],
+        "summary": "Approve or reject a proposed action",
+        "description": "The answer to a colorfly.confirmation card. Sending the same decision again gives the same answer; 400 when the card expired or was decided the other way. 404 is the same for an unknown card and one of somebody else. 429 has a Retry-After header.",
+        "operationId": "decideConfirmation",
+        "parameters": [
+          {
+            "name": "confirmationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The decision. Fields that are not listed are ignored.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "decision"
+                ],
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "pattern": "^(approve|reject)$",
+                    "type": "string",
+                    "description": "approve sends the delivery; reject drops it."
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/threads": {
+      "get": {
+        "tags": [
+          "Threads"
+        ],
+        "summary": "List the caller's threads, newest activity first",
+        "description": "Deleted threads are never listed. Follow nextCursor for the next page; it is null on the last one. A cursor works only for the user and the list it was given for. 429 has a Retry-After header.",
+        "operationId": "listThreads",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "nextCursor of the page before; missing or empty for the first page.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9_-]*$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per page, 1 to 50; 20 when missing.",
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer",
+              "default": 20
+            }
+          },
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/threads/{threadId}/messages": {
+      "get": {
+        "tags": [
+          "Threads"
+        ],
+        "summary": "Replay the messages of a thread, newest first",
+        "description": "Parts are texts and colorfly.* custom parts with the value of their event. A colorfly.file that can no longer be downloaded has expired: true; a colorfly.table whose result has expired has no rows and is followed by a colorfly.notice RESULT_EXPIRED. 404 is the same for an unknown thread, a deleted one and one of somebody else. 429 has a Retry-After header.",
+        "operationId": "listMessages",
+        "parameters": [
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "nextCursor of the page before; missing or empty for the first page.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9_-]*$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per page, 1 to 100; 20 when missing.",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "default": 20
+            }
+          },
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/threads/{threadId}": {
+      "delete": {
+        "tags": [
+          "Threads"
+        ],
+        "summary": "Delete a thread",
+        "description": "A running answer in the thread is stopped first. The thread is gone from the list and the replay at once, and its messages, results and files are removed within 24 h. 404 is the same for an unknown thread, one deleted before and one of somebody else. 429 has a Retry-After header.",
+        "operationId": "deleteThread",
+        "parameters": [
+          {
+            "name": "threadId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/results/{handle}": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Read a page of the stored result of a table",
+        "description": "The value of a colorfly.table event (contracts/events/colorfly.table.v1.json) with the rows of the page, read from the stored result without a new query. A page behind the last one has no rows and hasMore false. Personal data is masked for the role of this request. 404 is the same for a result that is unknown, expired or of somebody else. 429 has a Retry-After header.",
+        "operationId": "getResultPage",
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, from 1; 1 when missing.",
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Rows per page, 1 to 500; 200 when missing.",
+            "schema": {
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer",
+              "default": 200
+            }
+          },
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schedules": {
+      "get": {
+        "tags": [
+          "Schedules"
+        ],
+        "summary": "List the caller's scheduled reports",
+        "description": "Active, Paused and Failed schedules of the caller; with includeStopped=true also the Stopped ones. 429 has a Retry-After header.",
+        "operationId": "listSchedules",
+        "parameters": [
+          {
+            "name": "includeStopped",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schedules/{scheduleId}": {
+      "get": {
+        "tags": [
+          "Schedules"
+        ],
+        "summary": "One scheduled report with its last 10 runs",
+        "description": "404 is the same for an unknown schedule and one of somebody else. 429 has a Retry-After header.",
+        "operationId": "getSchedule",
+        "parameters": [
+          {
+            "name": "scheduleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Schedules"
+        ],
+        "summary": "Stop a scheduled report at once",
+        "description": "No card: the call itself is the decision. A stopped schedule never runs again; stopping it again gives 204 too. 404 is the same for an unknown schedule and one of somebody else.",
+        "operationId": "stopSchedule",
+        "parameters": [
+          {
+            "name": "scheduleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/voice/transcriptions": {
+      "post": {
+        "tags": [
+          "Voice"
+        ],
+        "summary": "Transcribe a short voice clip into editable text",
+        "description": "Starts no run: show the text in the input box and send it as a normal run with forwardedProps.colorfly.inputMode = voice after the user taps Send. Clips: m4a (AAC), ogg or webm (Opus), wav (PCM), mp3; at most 2,097,152 bytes and 30 s; the format is read from the bytes. 400 VALIDATION_FAILED names the field audio with missing, unsupported_format, too_large, too_long or too_short; 403 VOICE_DISABLED when voice is off for the tenant; 503 STT_UNAVAILABLE asks the user to type. 429 has a Retry-After header.",
+        "operationId": "transcribeVoice",
+        "parameters": [
+          {
+            "name": "X-Colorfly-User",
+            "in": "header",
+            "description": "USER_CODE of the portal, or the DealerCode for role DEALER.",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9._:/-]{1,64}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Role",
+            "in": "header",
+            "description": "Portal role.",
+            "required": true,
+            "schema": {
+              "enum": [
+                "ADMIN",
+                "SH",
+                "BM",
+                "ZM",
+                "ZSM",
+                "ASM",
+                "ABM",
+                "SO",
+                "TSE",
+                "MDD",
+                "SMD",
+                "DEALER"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Colorfly-Client",
+            "in": "header",
+            "description": "Platform and app version, for example android/2.7.0.",
+            "required": true,
+            "schema": {
+              "pattern": "^(android|ios|web)/[0-9A-Za-z.+-]{1,32}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "Comes back in the response and is logged.",
+            "schema": {
+              "pattern": "^[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "multipart/form-data of at most 2,162,688 bytes. Parts that are not listed are ignored.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "audio"
+                ],
+                "type": "object",
+                "properties": {
+                  "audio": {
+                    "type": "string",
+                    "description": "The clip: m4a, ogg, webm, wav or mp3, mono recommended, at most 2,097,152 bytes and 30 s.",
+                    "format": "binary"
+                  },
+                  "languageHint": {
+                    "enum": [
+                      "auto",
+                      "en-IN",
+                      "hi-IN"
+                    ],
+                    "type": "string",
+                    "description": "auto (default: Hindi, English or both mixed), en-IN or hi-IN."
+                  },
+                  "threadId": {
+                    "pattern": "^[A-Za-z0-9_-]{8,64}$",
+                    "type": "string",
+                    "description": "The conversation, for the audit trail only."
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CancelBody": {
+        "required": [
+          "runId",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "DecisionBody": {
+        "required": [
+          "confirmationId",
+          "status",
+          "deliveryId",
+          "deliveryStatus",
+          "reason",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "confirmationId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "deliveryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "deliveryStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "scheduleId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "nextRunAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ErrorBody": {
+        "required": [
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorContent"
+          }
+        }
+      },
+      "ErrorContent": {
+        "required": [
+          "code",
+          "message",
+          "auditId",
+          "details"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "auditId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldIssue"
+            }
+          }
+        }
+      },
+      "FeedbackBody": {
+        "required": [
+          "feedbackId"
+        ],
+        "type": "object",
+        "properties": {
+          "feedbackId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "FieldIssue": {
+        "required": [
+          "field",
+          "issue"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "issue": {
+            "type": "string"
+          }
+        }
+      },
+      "JsonObject": {
+        "type": "object"
+      },
+      "MessageList": {
+        "required": [
+          "threadId",
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MessageView": {
+        "required": [
+          "messageId",
+          "runId",
+          "role",
+          "createdAt",
+          "status",
+          "parts"
+        ],
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "description": "user or assistant."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "complete, cancelled or error."
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartView"
+            }
+          }
+        }
+      },
+      "PartView": {
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "text or custom."
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For type text: what the user reads."
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For type custom: name of the CUSTOM event, colorfly.*."
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "For type custom: the value of the event as described in contracts/events; a colorfly.file can also have expired: true.",
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            ]
+          }
+        }
+      },
+      "ScheduleDetail": {
+        "required": [
+          "view",
+          "lastRuns"
+        ],
+        "type": "object",
+        "properties": {
+          "view": {
+            "$ref": "#/components/schemas/ScheduleView"
+          },
+          "lastRuns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleRunView"
+            }
+          }
+        }
+      },
+      "ScheduleLastRun": {
+        "required": [
+          "plannedAt",
+          "outcome",
+          "deliveryStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "plannedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "deliveryStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ScheduleList": {
+        "required": [
+          "schedules"
+        ],
+        "type": "object",
+        "properties": {
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleView"
+            }
+          }
+        }
+      },
+      "ScheduleRunView": {
+        "required": [
+          "plannedAt",
+          "startedAt",
+          "outcome",
+          "reasonCode",
+          "rowCount",
+          "deliveryStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "plannedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "reasonCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rowCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "deliveryStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ScheduleView": {
+        "required": [
+          "id",
+          "title",
+          "interpretation",
+          "tier",
+          "recurrenceText",
+          "rrule",
+          "tz",
+          "nextRunAt",
+          "format",
+          "channel",
+          "recipientMasked",
+          "status",
+          "pauseReason",
+          "stopReason",
+          "createdAt",
+          "lastRun"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "interpretation": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tier": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "recurrenceText": {
+            "type": "string"
+          },
+          "rrule": {
+            "type": "string"
+          },
+          "tz": {
+            "type": "string"
+          },
+          "nextRunAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "format": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "recipientMasked": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "pauseReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stopReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastRun": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ScheduleLastRun"
+              }
+            ]
+          }
+        }
+      },
+      "Stream": {
+        "type": "string",
+        "format": "binary"
+      },
+      "ThreadList": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThreadView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ThreadView": {
+        "required": [
+          "threadId",
+          "title",
+          "createdAt",
+          "lastActivityAt"
+        ],
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TranscriptBody": {
+        "required": [
+          "transcriptionId",
+          "text",
+          "language",
+          "codeMix",
+          "confidence",
+          "lowConfidence",
+          "durationMs"
+        ],
+        "type": "object",
+        "properties": {
+          "transcriptionId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "codeMix": {
+            "type": "boolean"
+          },
+          "confidence": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "lowConfidence": {
+            "type": "boolean"
+          },
+          "durationMs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "words": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/WordBody"
+            }
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "WordBody": {
+        "required": [
+          "text",
+          "startMs",
+          "endMs",
+          "confidence"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "startMs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "endMs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "confidence": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "tenantSecret": {
+        "type": "http",
+        "description": "The tenant secret, sk_ and 43 characters.",
+        "scheme": "bearer"
+      },
+      "tenantIdentifier": {
+        "type": "apiKey",
+        "description": "The tenant identifier, tn_ and 26 characters.",
+        "name": "X-Colorfly-Tenant",
+        "in": "header"
+      }
+    }
+  },
+  "security": [
+    {
+      "tenantSecret": [],
+      "tenantIdentifier": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Runs"
+    },
+    {
+      "name": "Feedback"
+    },
+    {
+      "name": "Files"
+    },
+    {
+      "name": "Confirmations"
+    },
+    {
+      "name": "Threads"
+    },
+    {
+      "name": "Results"
+    },
+    {
+      "name": "Schedules"
+    },
+    {
+      "name": "Voice"
+    }
+  ]
+}

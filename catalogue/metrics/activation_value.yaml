@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: metric
+id: activation_value
+version: 1
+status: active
+title:
+  en: Activation value
+  hi: एक्टिवेशन मूल्य
+description:
+  en: Value in rupees of the phones that consumers have activated (sell-out value).
+synonyms:
+  en: [activation value, sell-out value, consumer sales value, activation amount]
+  hi: [एक्टिवेशन वैल्यू]
+  hinglish: [activation ki value, kitne rupaye ka activation, sell-out value kitni]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: activation
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: INR
+expression: { aggregate: sum, column: activation_value }
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: currency
+unit: INR
+pii: none

@@ -1,0 +1,27 @@
+# Needs a review by a native speaker before the MVP.
+generated: "{purpose} (जनरेट की गई क्वेरी)"
+filters: "{filters} के लिए"
+more: "{count} और फ़िल्टर"
+period: "{from} से {to} तक"
+range: "{from} से {to}"
+compared: "({periods} की तुलना में)"
+grouping: "{dims} के अनुसार"
+kpi: "\"बिक्री\" = {kpi} (आपकी भूमिका का डिफ़ॉल्ट)"
+kpi_ranking: "क्रम: {kpi}, क्योंकि कोई KPI नहीं बताया गया (आपकी भूमिका का डिफ़ॉल्ट)"
+scope: "दायरा: {scope}"
+scope_area: "{role} {user}"
+scope_dealer: "डीलर {user}"
+scope_all: सारा डेटा, UnMapped सहित
+scope_unresolved: तय नहीं
+year_basis: "साल की गिनती 1 अप्रैल से (पुष्टि बाकी)"
+unit: "मान {unit} में"
+and: " और "
+data: "डेटा: {datasets}"
+dataset: "{dataset} {date} तक"
+dataset_own_period: "{dataset} {date} तक ({period} के लिए)"
+dataset_unknown: "{dataset}: तारीख उपलब्ध नहीं"
+data_unreadable: डेटा की तारीखें उपलब्ध नहीं
+stale: "ध्यान दें: {dataset} डेटा {days} दिन पुराना है।"
+tier1: रिपोर्ट
+tier2: परिभाषित मीट्रिक
+tier3: जनरेट किया गया, सत्यापित नहीं

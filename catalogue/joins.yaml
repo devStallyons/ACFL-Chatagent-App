@@ -1,0 +1,13 @@
+# Many rows of `from` to one of `to`. The key on the right has to be unique, or figures would be counted twice.
+# All are left joins: a dealer without a mapping or a model without a master entry keeps its figures.
+schemaVersion: 1
+kind: joins
+joins:
+  - { from: ai.v_kpi_daily, to: ai.v_dealer_mapping, type: left, on: [{ left: dealer_code, right: dealer_code }] }
+  - { from: ai.v_kpi_daily, to: ai.v_dim_model, type: left, on: [{ left: model_code, right: model_code }] }
+  - { from: ai.v_stock_dealer, to: ai.v_dealer_mapping, type: left, on: [{ left: dealer_code, right: dealer_code }] }
+  - { from: ai.v_stock_dealer, to: ai.v_dim_model, type: left, on: [{ left: model_code, right: model_code }] }
+  - { from: ai.v_stock_mdd, to: ai.v_dim_model, type: left, on: [{ left: model_code, right: model_code }] }
+  - { from: ai.v_market_os, to: ai.v_dealer_mapping, type: left, on: [{ left: dealer_code, right: dealer_code }] }
+  - { from: ai.v_dealer_day, to: ai.v_dealer_mapping, type: left, on: [{ left: dealer_code, right: dealer_code }] }
+  - { from: ai.v_dealer_payout, to: ai.v_dealer_mapping, type: left, on: [{ left: dealer_code, right: dealer_code }] }

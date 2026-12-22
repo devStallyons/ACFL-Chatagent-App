@@ -1,0 +1,20 @@
+schemaVersion: 1
+kind: dimension
+id: payout_type
+version: 1
+status: active
+title:
+  en: Payout type
+  hi: पेआउट का प्रकार
+synonyms:
+  en: [kind of payout, by payout type, by scheme]
+  hi: [पेआउट का प्रकार]
+  hinglish: [payout type wise, scheme wise, kis scheme ka]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+view: ai.v_dealer_payout
+column: payout_type
+sqlType: nvarchar(100)
+filterOps: [eq, ne, in, not_in, contains]
+lookup: { enabled: true, maxValues: 20 }
+nullLabel: { en: No type, hi: कोई प्रकार नहीं }
+pii: none

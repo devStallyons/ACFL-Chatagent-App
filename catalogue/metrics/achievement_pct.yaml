@@ -1,0 +1,31 @@
+schemaVersion: 1
+kind: metric
+id: achievement_pct
+version: 1
+status: active
+title:
+  en: "Activation achievement %"
+  hi: "एक्टिवेशन लक्ष्य प्राप्ति %"
+description:
+  en: >-
+    Activation units of the period in percent of the target for the same months. Only figures by MDD, ASM and SO are
+    possible.
+synonyms:
+  en: [achievement, ach, target achievement, vs target, behind target]
+  hi: [लक्ष्य प्राप्ति, टारगेट कितना पूरा]
+  hinglish: [target kitna pura hua, kitna achieve hua, target se kitna peeche]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: target
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation, target]
+unitScale: percent
+derived: { op: ratio, inputs: [{ metric: activation_volume }, { metric: activation_target_volume }] }
+acrossViews: true
+zeroBaseReason: no_target
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: percent
+pii: none

@@ -1,0 +1,31 @@
+schemaVersion: 1
+kind: report
+id: billing_width
+version: 1
+status: active
+title:
+  en: Dealers billed by segment
+  hi: सेगमेंट के अनुसार बिलिंग वाले डीलर
+description:
+  en: "How many different dealers were billed, by category and segment (width of distribution, sell-in)."
+synonyms:
+  en: [sell-in wod, wod by segment, outlets that bought, distribution width]
+  hi: [कितने डीलर ने खरीदा]
+  hinglish: [kitne dealers pe billing hui, kitne outlet ne kharida, wod kitna hai]
+exampleQuestions:
+  - Count of shops billed per price segment in this month
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: width
+owner: colorfly-catalogue
+grain: one row per category and segment
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [tertiary]
+unitScale: none
+backing:
+  kind: metrics
+  metrics: [wod_sell_in]
+  dimensions: [category, segment]
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+  - { name: segment, type: lookup, filter: segment, required: false }
+defaultTimeRange: mtd

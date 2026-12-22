@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "intent-map.schema.json",
+  "title": "catalogue/intent-map.yaml",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "kpis", "genericSales", "ranking", "roleDefaults", "intents"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "kind": { "const": "intentMap" },
+    "kpis": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["label", "words"],
+        "additionalProperties": false,
+        "properties": {
+          "label": { "$ref": "common.schema.json#/$defs/title" },
+          "words": { "$ref": "#/$defs/phrases" }
+        }
+      }
+    },
+    "genericSales": { "$ref": "#/$defs/phrases" },
+    "ranking": {
+      "type": "object",
+      "required": ["says", "unless"],
+      "additionalProperties": false,
+      "properties": {
+        "says": { "$ref": "#/$defs/phrases" },
+        "unless": { "$ref": "#/$defs/phrases" }
+      }
+    },
+    "roleDefaults": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "$ref": "common.schema.json#/$defs/id" } }
+    },
+    "intents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["says", "means"],
+        "additionalProperties": false,
+        "properties": {
+          "says": { "$ref": "#/$defs/phrases" },
+          "means": { "$ref": "#/$defs/phrases" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "phrases": { "type": "array", "minItems": 1, "maxItems": 60, "items": { "type": "string", "minLength": 1, "maxLength": 60 } }
+  }
+}

@@ -1,0 +1,30 @@
+schemaVersion: 1
+kind: report
+id: daily_sales
+version: 1
+status: active
+title:
+  en: Activation and tertiary day by day
+  hi: दिनवार एक्टिवेशन और टर्शियरी
+description:
+  en: Sell-out and billing to dealers of every day in the period.
+synonyms:
+  en: [daily sales report, dsr, day by day, daily trend, last days]
+  hi: [रोज़ की बिक्री]
+  hinglish: [roz ki sale, din ke hisaab se, pichle char din ka]
+exampleQuestions:
+  - "Daily activation of this week"
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+owner: colorfly-catalogue
+grain: one row per day
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation, tertiary]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [activation_volume, activation_value, tertiary_volume, tertiary_value]
+  timeGrain: day
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+defaultTimeRange: mtd
+maxDateSpanDays: 92

@@ -1,0 +1,39 @@
+schemaVersion: 1
+kind: report
+id: dealer_list
+version: 1
+status: active
+title:
+  en: Dealers with their hierarchy
+  hi: डीलर और उनका क्षेत्र
+description:
+  en: >-
+    The dealers of the user with category, beat, TSE, SO, ASM and MDD. Codes only: names and phone numbers are not
+    available.
+synonyms:
+  en: [dealer list, dealers in my area, dealer mapping, list of dealers]
+  hi: [डीलर सूची]
+  hinglish: [mere dealer kaun kaun, dealer ki list, dealer list dikhao]
+exampleQuestions:
+  - Show my dealers with their beat and ASM
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+owner: colorfly-catalogue
+grain: one row per dealer
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: INR
+backing:
+  kind: view
+  object: ai.v_dealer_mapping
+  defaultOrder:
+    - { column: dealer_code, direction: asc }
+parameters:
+  - { name: dealer, type: lookup, filter: dealer, required: false }
+output:
+  - { name: dealer_code, label: { en: Dealer, hi: डीलर }, type: string, pii: none }
+  - { name: dealer_category, label: { en: Dealer category, hi: डीलर श्रेणी }, type: string, pii: none }
+  - { name: beat_code, label: { en: Beat, hi: बीट }, type: string, pii: none }
+  - { name: tse_code, label: { en: TSE, hi: TSE }, type: string, pii: none }
+  - { name: so_code, label: { en: SO, hi: SO }, type: string, pii: none }
+  - { name: asm_code, label: { en: ASM, hi: ASM }, type: string, pii: none }
+  - { name: mdd_code, label: { en: MDD, hi: MDD }, type: string, pii: none }

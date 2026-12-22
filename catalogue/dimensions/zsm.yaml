@@ -1,0 +1,21 @@
+schemaVersion: 1
+kind: dimension
+id: zsm
+version: 1
+status: active
+title:
+  en: ZSM
+  hi: ZSM
+synonyms:
+  en: [zonal sales manager, by zsm]
+  hi: [ज़ोनल सेल्स मैनेजर]
+  hinglish: [zsm wise]
+allowedRoles: [ADMIN, SH, BM, ZSM]
+view: ai.v_dealer_mapping
+column: zsm_code
+sqlType: nvarchar(64)
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+hierarchy: true
+nullLabel: { en: UnMapped, hi: अनमैप्ड }
+pii: none

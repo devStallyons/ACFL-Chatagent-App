@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "joins.schema.json",
+  "title": "catalogue/joins.yaml",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "joins"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "kind": { "const": "joins" },
+    "joins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "type", "on"],
+        "additionalProperties": false,
+        "properties": {
+          "from": { "$ref": "common.schema.json#/$defs/object" },
+          "to": { "$ref": "common.schema.json#/$defs/object" },
+          "type": { "enum": ["left", "inner"] },
+          "on": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["left", "right"],
+              "additionalProperties": false,
+              "properties": {
+                "left": { "$ref": "common.schema.json#/$defs/column" },
+                "right": { "$ref": "common.schema.json#/$defs/column" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Migrations stays independent of Core and Infrastructure (E01 §1.1). -->
+  <ItemGroup>
+    <PackageReference Include="dbup-sqlserver" />
+    <PackageReference Include="Hangfire.SqlServer" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+
+  <!-- Resource names Colorfly.Agent.Migrations.Scripts.<folder>.<file> (MigrationOptions.Default).
+       scripts.sha256 is checked by the architecture tests and is not embedded. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Scripts/Agent/*.sql" />
+    <EmbeddedResource Include="Scripts/Grants/*.sql" />
+    <EmbeddedResource Include="Scripts/Registry/*.sql" />
+  </ItemGroup>
+
+</Project>

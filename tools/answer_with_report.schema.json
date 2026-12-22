@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reportId", "parameters"],
+  "properties": {
+    "reportId": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$" },
+    "parameters": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/Parameter" } },
+    "timeRange": { "$ref": "#/$defs/TimeRange" },
+    "display": { "$ref": "#/$defs/Display" }
+  }
+}

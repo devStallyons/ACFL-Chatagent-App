@@ -1,0 +1,32 @@
+schemaVersion: 1
+kind: report
+id: dealer_investment
+version: 1
+status: active
+title:
+  en: Dealer investment
+  hi: डीलर निवेश
+description:
+  en: "Every dealer with stock value, outstanding, the difference of both, billing and sell-out."
+synonyms:
+  en: [dealer investment report, dealer wise investment, stock and os of a dealer, money stuck with dealers]
+  hi: [डीलर निवेश रिपोर्ट]
+  hinglish: [dealer ka stock aur os, kis dealer pe paisa fansa, dealer investment dikhao]
+exampleQuestions:
+  - Show stock and outstanding of a dealer
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: investment
+owner: colorfly-catalogue
+grain: one row per dealer
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [stock_dealer, market_os, tertiary, activation]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [dealer_net_investment, tertiary_value, activation_value]
+  dimensions: [dealer]
+  sort:
+    - { field: dealer_net_investment, direction: desc }
+parameters:
+  - { name: dealer, type: lookup, filter: dealer, required: false }
+defaultTimeRange: mtd

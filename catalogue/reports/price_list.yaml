@@ -1,0 +1,38 @@
+schemaVersion: 1
+kind: report
+id: price_list
+version: 1
+status: active
+title:
+  en: Price list
+  hi: मूल्य सूची
+description:
+  en: Dealer price (DP) and market operating price (MOP) of every model. Best Buy prices are not in the data.
+synonyms:
+  en: [price list, dealer price, dp, mop, rate, price of a model]
+  hi: [मूल्य सूची, दाम]
+  hinglish: [iska rate kya hai, dealer price kitna, kitne ka phone hai]
+exampleQuestions:
+  - What is the dealer price of this model?
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+owner: colorfly-catalogue
+grain: one row per model code
+scopeColumn: { column: null, keyType: none, mode: unscoped }
+freshnessDataset: [price_list]
+unitScale: INR
+backing:
+  kind: view
+  object: ai.v_dim_model
+  defaultOrder:
+    - { column: product_name, direction: asc }
+    - { column: model_code, direction: asc }
+parameters:
+  - { name: model, type: lookup, filter: model, required: false }
+  - { name: category, type: lookup, filter: category, required: false }
+output:
+  - { name: product_name, label: { en: Model, hi: मॉडल }, type: string, pii: none }
+  - { name: model_code, label: { en: SKU (model code), hi: SKU (मॉडल कोड) }, type: string, pii: none }
+  - { name: category, label: { en: Category, hi: श्रेणी }, type: string, pii: none }
+  - { name: segment, label: { en: Segment, hi: सेगमेंट }, type: string, pii: none }
+  - { name: dp, label: { en: Dealer price, hi: डीलर मूल्य }, type: currency, unit: INR, pii: none }
+  - { name: mop, label: { en: MOP, hi: MOP }, type: currency, unit: INR, pii: none }

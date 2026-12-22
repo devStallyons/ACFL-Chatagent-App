@@ -1,0 +1,256 @@
+# The views of schema ai that the agent knows (E07 section 3.3). Scripts: docker/sqlserver/ai. Nothing else of a tenant
+# database is ever read, and no SQL of the model reaches a view that is not listed here.
+#
+# scope          the one column that the rows of a user are found with, and what its codes are: dealer, accessory_dealer or mdd.
+#                Code adds that filter to every query; the model never sees it.
+# scope_neutral  true for a view without rows of a dealer or user. A view that has neither is for our own code only.
+# pii            none, name, phone, email, address, govId or other
+# joins          columns here: columns there
+# no_loop_joins  true when the SQL of the view has no cross join or apply. Queries that read only such views are run with
+#                loop joins forbidden: over unindexed dump tables a loop join builds the view again for every dealer of
+#                the user (RKA_DB live 2026-12-21: 400 s instead of 4.5 s). Leave it out when the view needs a loop join.
+#
+# The names and types have to be those of the database. Descriptions are read by the model.
+views:
+  - name: ai.v_kpi_daily
+    no_loop_joins: true
+    description: >-
+      Activation, tertiary and secondary figures per day, dealer, MDD and model: the main view for sales questions. One
+      row per combination; add up the measures over a period. Negative figures are returns. A dealer without a row had no
+      movement.
+    scope: { column: dealer_code, key: dealer }
+    columns:
+      - { name: kpi_date, type: date, description: Business date of the movement, pii: none }
+      - { name: dealer_code, type: nvarchar(64), description: Code of the dealer; empty for secondary, pii: none }
+      - { name: mdd_code, type: nvarchar(64), description: Code of the MDD or SMD account that supplied the dealer, pii: none }
+      - { name: model_code, type: nvarchar(64), description: Code of the model (SKU), pii: none }
+      - { name: activation_qty, type: bigint, description: Phones activated, pii: none }
+      - { name: activation_value, type: float, description: Value of the activated phones in rupees, pii: none }
+      - { name: tertiary_qty, type: float, description: Units billed to the dealer, pii: none }
+      - { name: tertiary_value, type: float, description: Value billed to the dealer in rupees, pii: none }
+      - name: secondary_qty
+        type: float
+        description: >-
+          Units billed to the MDD. These rows have no dealer, so only users who see all data find any. For everybody else
+          0 means "not available here", not "nothing was billed"
+        pii: none
+      - { name: secondary_value, type: float, description: Value billed to the MDD in rupees; same limit as secondary_qty, pii: none }
+    joins:
+      - { view: ai.v_dealer_mapping, on: { dealer_code: dealer_code } }
+      - { view: ai.v_dim_model, on: { model_code: model_code } }
+
+  - name: ai.v_dealer_mapping
+    no_loop_joins: true
+    description: >-
+      Who looks after a dealer: one row per mapped dealer with the codes of every level above it. Use it to group dealer
+      figures by ASM, branch and so on. Dealers without a mapping are missing, so use LEFT JOIN from the figures and call
+      an empty code "UnMapped".
+    scope: { column: dealer_code, key: dealer }
+    columns:
+      - { name: dealer_code, type: nvarchar(64), description: Code of the dealer, pii: none }
+      - { name: dealer_category, type: nvarchar(100), description: Category the distributor gave the dealer, pii: none }
+      - { name: mdd_code, type: nvarchar(64), description: MDD account that supplies the dealer, pii: none }
+      - { name: beat_code, type: nvarchar(64), description: Beat (visit route) of the dealer, pii: none }
+      - { name: tse_code, type: nvarchar(64), description: TSE of the dealer, pii: none }
+      - { name: smd_code, type: nvarchar(64), description: SMD account that supplies the dealer, pii: none }
+      - { name: so_code, type: nvarchar(64), description: SO of the dealer, pii: none }
+      - { name: asm_code, type: nvarchar(64), description: ASM of the dealer, pii: none }
+      - { name: zm_code, type: nvarchar(64), description: ZM of the dealer, pii: none }
+      - { name: acc_asm_code, type: nvarchar(64), description: ASM for accessories, pii: none }
+      - { name: acc_zm_code, type: nvarchar(64), description: ZM for accessories, pii: none }
+      - { name: sh_code, type: nvarchar(64), description: SH (head of the branch) of the dealer, pii: none }
+      - { name: bm_code, type: nvarchar(64), description: BM of the dealer, pii: none }
+      - { name: abm_code, type: nvarchar(64), description: ABM of the dealer, pii: none }
+      - { name: zsm_code, type: nvarchar(64), description: ZSM of the dealer, pii: none }
+    joins:
+      - { view: ai.v_kpi_daily, on: { dealer_code: dealer_code } }
+      - { view: ai.v_stock_dealer, on: { dealer_code: dealer_code } }
+      - { view: ai.v_market_os, on: { dealer_code: dealer_code } }
+
+  - name: ai.v_dim_model
+    no_loop_joins: true
+    description: >-
+      List of the phone models, one row per model code, with name, category, segment and prices. Some model codes in the
+      figures may be missing here, so use LEFT JOIN.
+    scope_neutral: true
+    columns:
+      - { name: model_code, type: nvarchar(64), description: Code of the model (SKU), pii: none }
+      - { name: product_name, type: nvarchar(200), description: Name of the model, pii: none }
+      - { name: category, type: nvarchar(50), description: "Product category, for example smartphone or feature phone", pii: none }
+      - { name: sub_category, type: nvarchar(50), description: Finer category, pii: none }
+      - { name: segment, type: nvarchar(50), description: Price segment, pii: none }
+      - { name: sub_segment, type: nvarchar(50), description: Finer price segment, pii: none }
+      - { name: network_type, type: nvarchar(100), description: "Network, for example 4G or 5G", pii: none }
+      - { name: dp, type: float, description: Dealer price of one unit in rupees, pii: none }
+      - { name: mop, type: float, description: Market operating price of one unit in rupees, pii: none }
+      - { name: focus_model, type: bit, description: 1 for a model that is being pushed, pii: none }
+    joins:
+      - { view: ai.v_kpi_daily, on: { model_code: model_code } }
+      - { view: ai.v_stock_dealer, on: { model_code: model_code } }
+      - { view: ai.v_stock_mdd, on: { model_code: model_code } }
+
+  - name: ai.v_stock_dealer
+    no_loop_joins: true
+    description: >-
+      Stock at the dealers per snapshot date, dealer and model. Stock is a state: never add up several dates. Use the
+      latest snapshot_date unless the user names a day.
+    scope: { column: dealer_code, key: dealer }
+    columns:
+      - { name: snapshot_date, type: date, description: Day the stock was uploaded, pii: none }
+      - { name: dealer_code, type: nvarchar(64), description: Code of the dealer, pii: none }
+      - { name: model_code, type: nvarchar(64), description: Code of the model (SKU), pii: none }
+      - { name: stock_qty, type: "decimal(38,2)", description: Units in stock; empty when the upload was not readable, pii: none }
+      - { name: stock_value, type: float, description: Units times dealer price in rupees; empty without a price, pii: none }
+    joins:
+      - { view: ai.v_dealer_mapping, on: { dealer_code: dealer_code } }
+      - { view: ai.v_dim_model, on: { model_code: model_code } }
+
+  - name: ai.v_stock_mdd
+    no_loop_joins: true
+    description: >-
+      Stock at the MDD and SMD accounts per snapshot date, account and model. Stock is a state: never add up several
+      dates. Only users who see all data and the accounts themselves find rows.
+    scope: { column: mdd_code, key: mdd }
+    columns:
+      - { name: snapshot_date, type: date, description: Day the stock was uploaded, pii: none }
+      - { name: mdd_code, type: nvarchar(64), description: Code of the MDD or SMD account, pii: none }
+      - { name: model_code, type: nvarchar(64), description: Code of the model (SKU), pii: none }
+      - { name: stock_qty, type: bigint, description: Units in stock, pii: none }
+      - { name: stock_value, type: float, description: Units times dealer price in rupees; empty without a price, pii: none }
+    joins:
+      - { view: ai.v_dim_model, on: { model_code: model_code } }
+      - { view: ai.v_target_mdd, on: { mdd_code: mdd_code } }
+
+  - name: ai.v_target_mdd
+    no_loop_joins: true
+    description: >-
+      Monthly targets of the MDD accounts. Several rows per account and month are possible, so add them up before you join.
+      0 means that no target was set: then there is no achievement. Only users who see all data and the accounts themselves
+      find rows.
+    scope: { column: mdd_code, key: mdd }
+    columns:
+      - { name: month_year, type: nvarchar(7), description: "Month as text, for example 2026-12", pii: none }
+      - { name: mdd_code, type: nvarchar(64), description: Code of the MDD account, pii: none }
+      - { name: asm_code, type: nvarchar(64), description: ASM the target was set for, pii: none }
+      - { name: so_code, type: nvarchar(64), description: SO the target was set for, pii: none }
+      - { name: activation_target_value, type: float, description: Activation target in rupees, pii: none }
+      - { name: activation_target_volume, type: float, description: Activation target in units, pii: none }
+      - { name: tertiary_target_value, type: float, description: Tertiary target in rupees, pii: none }
+      - { name: tertiary_target_volume, type: float, description: Tertiary target in units, pii: none }
+      - { name: secondary_target_value, type: float, description: Secondary target in rupees, pii: none }
+      - { name: secondary_target_volume, type: float, description: Secondary target in units, pii: none }
+    joins:
+      - { view: ai.v_stock_mdd, on: { mdd_code: mdd_code } }
+
+  - name: ai.v_market_os
+    no_loop_joins: true
+    description: >-
+      Money the dealers owe in the market (outstanding), as punched by the field staff, with its age. It is a state per
+      date: use the latest os_date of a dealer and never add up several dates.
+    scope: { column: dealer_code, key: dealer }
+    columns:
+      - { name: os_date, type: date, description: Day the amount is for, pii: none }
+      - { name: dealer_code, type: nvarchar(64), description: Code of the dealer, pii: none }
+      - { name: market_os, type: bigint, description: Total outstanding in rupees, pii: none }
+      - { name: os_0_15_days, type: bigint, description: Part that is up to 15 days old, pii: none }
+      - { name: os_16_25_days, type: bigint, description: Part that is 16 to 25 days old, pii: none }
+      - { name: os_over_25_days, type: bigint, description: Part that is older than 25 days, pii: none }
+    joins:
+      - { view: ai.v_dealer_mapping, on: { dealer_code: dealer_code } }
+
+  - name: ai.v_dealer_day
+    description: >-
+      One row per mapped dealer and day, to count dealers in a period: COUNT(DISTINCT dealer_code). has_activation tells
+      whether the dealer sold that day. Every day uses today's mapping. Dealers that sold without a mapping are not here.
+    scope: { column: dealer_code, key: dealer }
+    columns:
+      - { name: day_date, type: date, description: The day, pii: none }
+      - { name: dealer_code, type: nvarchar(64), description: Code of the dealer, pii: none }
+      - { name: has_activation, type: int, description: "1 if the dealer had an activation that day, else 0", pii: none }
+    joins:
+      - { view: ai.v_dealer_mapping, on: { dealer_code: dealer_code } }
+
+  - name: ai.v_dealer_payout
+    description: >-
+      What each dealer earned per payout type and month, from the portal's payout upload of the last months. Add up the
+      amounts of a dealer over months and types.
+    scope: { column: dealer_code, key: dealer }
+    columns:
+      - { name: month_year, type: nvarchar(7), description: "Month of the payout, as text like 2026-11", pii: none }
+      - { name: dealer_code, type: nvarchar(64), description: Code of the dealer, pii: none }
+      - { name: payout_type, type: nvarchar(100), description: "Kind of payout, for example a scheme", pii: none }
+      - { name: payout_amount, type: float, description: Amount in rupees, pii: none }
+    joins:
+      - { view: ai.v_dealer_mapping, on: { dealer_code: dealer_code } }
+
+  # Not for model SQL: on text date columns its MAX() is wrong, so generated queries get the checked days as newestDays.
+  - name: ai.data_freshness
+    description: Up to which day each dataset has data, one row per dataset.
+    columns:
+      - { name: dataset, type: varchar(40), description: "Name of the dataset, for example activation, tertiary, stock_dealer, market_os", pii: none }
+      - { name: as_of_date, type: date, description: Latest day with data; empty when there is none, pii: none }
+      - { name: source, type: varchar(20), description: "How the day was found: max_date is a business date, upload_log an upload time", pii: none }
+    joins: []
+
+  # ---- For our own code only: neither scope nor scope_neutral ----
+
+  - name: ai.user_scope
+    description: Which dealers and accounts a user may see. Read by the scope resolver only.
+    columns:
+      - { name: user_code, type: nvarchar(64), description: Code of the user; for a dealer the dealer code, pii: none }
+      - { name: role, type: varchar(8), description: Portal role, pii: none }
+      - { name: dealer_code, type: nvarchar(64), description: A dealer in the scope, pii: none }
+      - { name: mdd_code, type: nvarchar(64), description: Own account of an MDD or SMD, pii: none }
+      - { name: is_accessory, type: bit, description: 1 when the dealer counts for accessories only, pii: none }
+      - { name: node_level, type: varchar(8), description: Level of the user, pii: none }
+      - { name: node_code, type: nvarchar(64), description: Code of the user at that level, pii: none }
+    joins: []
+
+  - name: ai.v_dynamic_report_registry
+    description: The dynamic reports that the portal knows. Read by the catalogue harvest only.
+    columns:
+      - { name: report_table_name, type: nvarchar(100), description: Table of the report, pii: none }
+      - { name: report_name, type: nvarchar(100), description: Title, pii: none }
+      - { name: report_in, type: nvarchar(100), description: Menu the report is shown in, pii: none }
+      - { name: serial_no, type: int, description: Position in the menu, pii: none }
+      - { name: hex, type: nvarchar(7), description: Colour in the menu, pii: none }
+      - { name: af, type: bit, description: Probably 1 for an active report, pii: none }
+      - { name: df, type: bit, description: Probably 1 for a deleted report, pii: none }
+      - { name: lmd, type: datetime, description: Last change, pii: none }
+    joins: []
+
+  - name: ai.v_dynamic_report_columns
+    description: Columns of the dynamic report tables, without any rows. Read by the catalogue harvest only.
+    columns:
+      - { name: table_name, type: nvarchar(128), description: Table of the report, pii: none }
+      - { name: column_name, type: nvarchar(128), description: Column, pii: none }
+      - { name: ordinal_position, type: int, description: Position of the column, pii: none }
+      - { name: sql_type, type: nvarchar(160), description: Type of the column, pii: none }
+    joins: []
+
+# Checked by the guard when the service starts. The dates are examples.
+examples:
+  - question: Top 10 dealers by activation in November 2026
+    sql: >-
+      SELECT TOP (10) k.dealer_code, SUM(k.activation_qty) AS activation_units
+      FROM ai.v_kpi_daily AS k
+      WHERE k.kpi_date >= '2026-11-01' AND k.kpi_date < '2026-12-01'
+      GROUP BY k.dealer_code
+      ORDER BY activation_units DESC
+  - question: Which dealers had activation in November 2026 but none in December so far?
+    sql: >-
+      SELECT n.dealer_code, n.november_units
+      FROM (SELECT dealer_code, SUM(activation_qty) AS november_units FROM ai.v_kpi_daily
+            WHERE kpi_date >= '2026-11-01' AND kpi_date < '2026-12-01' GROUP BY dealer_code) AS n
+      WHERE n.november_units > 0 AND NOT EXISTS (SELECT 1 FROM ai.v_kpi_daily AS d
+            WHERE d.dealer_code = n.dealer_code AND d.kpi_date >= '2026-12-01' AND d.kpi_date < '2026-12-12'
+            AND d.activation_qty > 0)
+      ORDER BY n.november_units DESC
+  - question: Dealer stock by ASM and price segment
+    sql: >-
+      SELECT ISNULL(m.asm_code, 'UnMapped') AS asm, p.segment AS price_segment, SUM(s.stock_qty) AS stock_units
+      FROM ai.v_stock_dealer AS s
+      LEFT JOIN ai.v_dealer_mapping AS m ON m.dealer_code = s.dealer_code
+      LEFT JOIN ai.v_dim_model AS p ON p.model_code = s.model_code
+      WHERE s.snapshot_date = (SELECT MAX(x.snapshot_date) FROM ai.v_stock_dealer AS x)
+      GROUP BY ISNULL(m.asm_code, 'UnMapped'), p.segment

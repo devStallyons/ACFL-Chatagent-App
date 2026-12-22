@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: metric
+id: mdd_stock_value
+version: 1
+status: active
+title:
+  en: MDD stock value
+  hi: MDD स्टॉक मूल्य
+description:
+  en: Value in rupees of the stock in the warehouse of the MDD according to the newest snapshot.
+synonyms:
+  en: [mdd stock value, distributor stock value, warehouse stock value]
+  hi: [MDD स्टॉक वैल्यू]
+  hinglish: [godown ka stock kitne ka, mdd stock ki value, warehouse stock value kitni]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: stock
+owner: colorfly-catalogue
+baseView: ai.v_stock_mdd
+grain: one row per snapshot day, MDD and model
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [stock_mdd]
+unitScale: INR
+expression: { aggregate: sum, column: stock_value }
+timeDimension: stock_mdd_date
+defaultTimeRange: today
+type: currency
+unit: INR
+pii: none

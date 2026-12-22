@@ -1,0 +1,30 @@
+schemaVersion: 1
+kind: metric
+id: market_os
+version: 1
+status: active
+title:
+  en: Market outstanding
+  hi: बाज़ार बकाया
+description:
+  en: "Amount in rupees that dealers owe the MDD, from the newest statement of each dealer."
+synonyms:
+  en: [market os, outstanding, dealer dues, receivables, owed by dealers]
+  hi: [बकाया, उधार]
+  hinglish: [kitna baki hai, udhaar kitna, dealer ka outstanding, kitna paisa lena hai]
+exampleQuestions:
+  - Kis dealer ka sabse zyada baki hai?
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: outstanding
+owner: colorfly-catalogue
+baseView: ai.v_market_os
+grain: one row per dealer and day of the statement
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [market_os]
+unitScale: INR
+expression: { aggregate: sum, column: market_os }
+timeDimension: os_date
+defaultTimeRange: today
+type: currency
+unit: INR
+pii: none

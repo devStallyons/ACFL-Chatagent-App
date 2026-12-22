@@ -1,0 +1,31 @@
+schemaVersion: 1
+kind: report
+id: activation_by_network
+version: 1
+status: active
+title:
+  en: Activation trend by network
+  hi: नेटवर्क के अनुसार एक्टिवेशन
+description:
+  en: "Sell-out split by network such as 4G and 5G, with the change against last month and last year."
+synonyms:
+  en: [trending report, 4g 5g activation, technology trend, 5g sales]
+  hi: [4G 5G एक्टिवेशन]
+  hinglish: [5g kitne bike, 4g 5g ka activation, trending report dikhao]
+exampleQuestions:
+  - How many 5G phones were sold this month?
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: activation
+owner: colorfly-catalogue
+grain: one row per network type
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [activation_volume, activation_value, growth_vs_lmtd, growth_vs_lymtd]
+  dimensions: [network_type]
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+defaultTimeRange: mtd
+maxDateSpanDays: 31

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "text"],
+  "properties": {
+    "type": { "type": "string", "enum": ["answer", "refusal", "help", "smalltalk"] },
+    "text": { "type": "string", "minLength": 1, "maxLength": 2000, "description": "What the user reads, in the reply language" },
+    "refusalCategory": {
+      "type": "string",
+      "enum": ["write_request", "other_tenant", "off_topic", "outside_scope", "pii_beyond_role", "prompt_attack", "unsupported"],
+      "description": "Only for a refusal"
+    },
+    "resultHandle": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Only after several data queries: the result that the text is about. Its table is shown"
+    },
+    "display": { "$ref": "#/$defs/Display" }
+  }
+}

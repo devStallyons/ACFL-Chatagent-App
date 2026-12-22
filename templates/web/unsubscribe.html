@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Colorfly reports</title></head>
+<body style="font-family:Arial,Helvetica,sans-serif;color:#1f2933;max-width:480px;margin:40px auto;padding:0 16px">
+{{#form}}<h1 style="font-size:20px">Stop these emails?</h1>
+<p>You will no longer get this scheduled report by email. Reports on other channels are not changed.</p>
+<form method="post" action="{{action}}">
+<input type="hidden" name="List-Unsubscribe" value="One-Click">
+<button type="submit" style="font-size:16px;padding:8px 16px">Stop these emails</button>
+</form>{{/form}}
+{{#done}}<h1 style="font-size:20px">You are unsubscribed.</h1>{{/done}}
+</body>
+</html>

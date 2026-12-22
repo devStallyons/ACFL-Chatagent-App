@@ -1,0 +1,20 @@
+schemaVersion: 1
+kind: dimension
+id: sub_segment
+version: 1
+status: active
+title:
+  en: Sub-segment
+  hi: उप-सेगमेंट
+synonyms:
+  en: [sub segment]
+  hi: [उप-सेगमेंट]
+  hinglish: [sub segment wise]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+view: ai.v_dim_model
+column: sub_segment
+sqlType: nvarchar(50)
+filterOps: [eq, ne, in, not_in, contains]
+lookup: { enabled: true, maxValues: 20 }
+nullLabel: { en: Not in model list, hi: मॉडल सूची में नहीं }
+pii: none

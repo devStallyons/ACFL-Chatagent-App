@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: metric
+id: tertiary_target_value
+version: 1
+status: active
+title:
+  en: Tertiary target value
+  hi: टर्शियरी लक्ष्य मूल्य
+description:
+  en: "Target in rupees for tertiary billing, for whole months. Months without a target count as 0."
+synonyms:
+  en: [tertiary target value, target amount, target in rupees]
+  hi: [टर्शियरी लक्ष्य राशि]
+  hinglish: [tertiary target ki value, target kitne rupaye ka, value target kitna]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: target
+owner: colorfly-catalogue
+baseView: ai.v_target_mdd
+grain: one row per month and MDD
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [target]
+unitScale: INR
+expression: { aggregate: sum, column: tertiary_target_value }
+timeDimension: target_month
+defaultTimeRange: this_month
+type: currency
+unit: INR
+pii: none

@@ -1,0 +1,32 @@
+schemaVersion: 1
+kind: report
+id: investment_tracker
+version: 1
+status: active
+title:
+  en: Investment tracker
+  hi: निवेश ट्रैकर
+description:
+  en: >-
+    Every MDD account with the value of its own stock, of the stock at its dealers, the sum of both and the outstanding
+    of its dealers.
+synonyms:
+  en: [investment tracker, investment per distributor, money tied up in stock and market]
+  hi: [निवेश रिपोर्ट]
+  hinglish: [mdd wise investment, kitna paisa market me, investment tracker dikhao]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: investment
+owner: colorfly-catalogue
+grain: one row per MDD
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [stock_mdd, stock_dealer, market_os]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [investment_by_stock, market_os]
+  dimensions: [mdd]
+  sort:
+    - { field: investment_by_stock, direction: desc }
+parameters:
+  - { name: mdd, type: lookup, filter: mdd, required: false }
+defaultTimeRange: today

@@ -1,0 +1,42 @@
+# Nothing secret or confidential may reach the build context (BR-OPS-E01-09). Docker patterns only match at the root,
+# hence **/. It covers .gitignore, and what could lie in the folder without being tracked.
+**/.env*
+**/.secrets/
+**/.local/
+**/handover/
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key
+**/*.crt
+**/*.bak
+**/*.mdf
+**/*.ldf
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.csv
+**/*.xls*
+**/*.docx
+**/*.py
+**/*identities*.yaml
+**/dev-tenants*.json
+eval/golden/*/questions/seed*.yaml
+**/reports/*.html
+/reports/
+
+# Build output and packages
+**/bin/
+**/obj/
+**/TestResults/
+**/node_modules/
+testclient/web/dist/
+**/.vs/
+**/.idea/
+**/.vscode/
+**/*.user
+
+# Not needed in the build context
+.git*
+docs/
+tests/

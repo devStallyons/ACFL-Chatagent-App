@@ -1,0 +1,32 @@
+schemaVersion: 1
+kind: report
+id: dealer_outstanding
+version: 1
+status: active
+title:
+  en: Outstanding by dealer
+  hi: डीलर के अनुसार बकाया
+description:
+  en: "What every dealer owes, and how much of it is older than 25 days, from the newest statement."
+synonyms:
+  en: [outstanding report, who owes the most, dealer dues list, overdue dealers]
+  hi: [किसका बकाया सबसे ज़्यादा, डीलर बकाया]
+  hinglish: [kiska baki sabse zyada, dealer ka udhaar list, kisne paisa nahi diya]
+exampleQuestions:
+  - Dealers with the highest outstanding amount
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: outstanding
+owner: colorfly-catalogue
+grain: "one row per dealer, the highest first"
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [market_os]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [market_os, market_os_over_25_days]
+  dimensions: [dealer]
+  sort:
+    - { field: market_os, direction: desc }
+parameters:
+  - { name: dealer, type: lookup, filter: dealer, required: false }
+defaultTimeRange: today

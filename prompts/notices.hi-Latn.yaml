@@ -1,0 +1,79 @@
+# Hindi in Latin letters. Needs a review by a native speaker before the MVP.
+number_check: Sirf figures dikha rahe hain; summary verify nahi ho saki.
+tier3: Yeh answer ek generated query se hai jise kisi ne verify nahi kiya hai. Use karne se pehle figures check kar lein.
+truncated: Pehli {rows} rows dikh rahi hain. 1,00,000 rows tak paane ke liye export maangein.
+inline_limit: "{total} mein se {shown} rows dikh rahi hain."
+values_as_text: Kuch values number ke liye bahut badi hain, isliye text ki tarah dikh rahi hain.
+
+empty: "{what} ke liye koi data nahi mila."
+empty_plain: Koi data nahi mila.
+not_loaded: "{period} ke liye {dataset} data load nahi hua hai."
+newest_data: "{dataset} ka sabse naya data {day} ka hai."
+period: "{from} se {to}"
+
+no_target: target set nahi hai
+no_base: "naya, {period} mein base nahi hai"
+no_base_plain: naya, compare karne ka base nahi hai
+no_sales: "{period} mein koi sale nahi"
+no_sales_plain: koi sale nahi
+no_sales_30_days: 30 din mein koi sell-out nahi
+no_target_text: "{month} ke liye koi target upload nahi hua hai."
+
+other: Other
+chart_title: "{measure}, {x} ke hisaab se"
+chart_title_series: "{measure}, {x} aur {series} ke hisaab se"
+chart_top: "({count} mein se top {shown})"
+chart_bar: "Bar chart: {title}."
+chart_line: "Line chart: {title}."
+chart_pie: "Pie chart: {title}."
+chart_stackedBar: "Stacked bar chart: {title}."
+chart_points: "{count} categories. Sabse zyada: {high} {highValue}. Sabse kam: {low} {lowValue}."
+chart_points_total: "{count} categories. Sabse zyada: {high} {highValue}. Sabse kam: {low} {lowValue}, total {total}."
+chart_skipped: Chart ke liye points bahut zyada hain; table dekhein.
+
+export_ready: Aapki file taiyaar hai.
+export_truncated: "File mein pehli {rows} rows hain; aur bhi rows hain. Sab paane ke liye chhota period ya filter chunein."
+export_large: "Badi file taiyaar ho rahi hai ({rows} rows). Isme ek minute tak lag sakta hai."
+export_large_more: "Badi file taiyaar ho rahi hai ({rows} se zyada rows). Isme ek minute tak lag sakta hai."
+export_queued: Yeh doosri files ke peeche queued hai, isliye thoda zyada time lag sakta hai.
+export_later: File taiyaar hote hi is chat mein aa jayegi.
+export_failed: File nahi ban saki. Kripya dobara koshish karein.
+export_report: Report
+export_interpretation: Sawaal ka matlab
+export_tier: Source
+export_period: Period
+export_filters: Filters
+export_company: Company
+export_generated: Kab bani
+export_rows: Rows
+export_cut: Adhoori
+export_yes: Haan
+export_no: Nahi
+export_catalogue: Catalogue version
+export_reference: Reference
+export_subtitle: "{company} · Bani {time}"
+export_doc_rows: "{rows} mein se {shown} rows dikhayi gayi hain. Poora data Excel mein maangein."
+export_doc_columns: "{columns} mein se {shown} columns dikhaye gaye hain. Poora data Excel mein maangein."
+export_chart_unavailable: Chart uplabdh nahi
+export_page: "Page {page} / {pages}"
+export_ref: "Ref {reference}"
+
+dataset_activation: activation
+dataset_tertiary: tertiary
+dataset_secondary: secondary
+dataset_target: target
+dataset_stock_dealer: dealer stock
+dataset_stock_mdd: MDD stock
+dataset_market_os: market outstanding
+dataset_price_list: price list
+
+# "Yeh kaise nikala?" (E08 UC-ANS-04). The SQL itself follows in a second text that starts with "SQL:".
+explain_none: Is conversation mein samjhane ke liye koi pichla answer nahi hai.
+explain_report: "Source: verified report \"{title}\". Yeh {source} se padhti hai."
+explain_metrics: "Source: catalogue ke defined metrics."
+explain_metric: "{name}: {description}."
+explain_metric_unit: "{name}: {description} ({unit})."
+explain_grouping: "Grouping: {dims}."
+explain_filters: "Filters: {filters}."
+explain_sql: "Source: AI ki likhi query, \"{purpose}\" ke liye. Generated, not verified."
+sql_hidden: Aapke role ke liye query ka text nahi dikhaya jata.

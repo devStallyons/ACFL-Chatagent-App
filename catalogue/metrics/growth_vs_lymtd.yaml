@@ -1,0 +1,30 @@
+schemaVersion: 1
+kind: metric
+id: growth_vs_lymtd
+version: 1
+status: active
+title:
+  en: "Activation growth vs last year %"
+  hi: "पिछले साल से एक्टिवेशन वृद्धि %"
+description:
+  en: >-
+    Change of activation units in percent against the same days one year earlier, with the units of both periods. Works
+    for any period up to a year, for example October to November against October to November of the year before.
+synonyms:
+  en: [ly growth, growth vs last year, vs lymtd, year on year, yoy growth]
+  hi: [पिछले साल के मुकाबले]
+  hinglish: [pichle saal se kitna badha, last year se growth, saal dar saal growth]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: activation
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: percent
+derived: { op: period_growth, inputs: [{ metric: activation_volume }], compareTo: lymtd }
+zeroBaseReason: no_base
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: percent
+pii: none

@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: metric
+id: market_os_over_25_days
+version: 1
+status: active
+title:
+  en: Outstanding older than 25 days
+  hi: 25 दिन से पुराना बकाया
+description:
+  en: "Part of the dealer outstanding that is older than 25 days, in rupees."
+synonyms:
+  en: [overdue, old outstanding, os over 25 days, overdue dues]
+  hi: [पुराना बकाया]
+  hinglish: [purana baki, 25 din se zyada ka udhaar, overdue kitna hai]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: outstanding
+owner: colorfly-catalogue
+baseView: ai.v_market_os
+grain: one row per dealer and day of the statement
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [market_os]
+unitScale: INR
+expression: { aggregate: sum, column: os_over_25_days }
+timeDimension: os_date
+defaultTimeRange: today
+type: currency
+unit: INR
+pii: none

@@ -1,0 +1,265 @@
+name: colorfly
+
+# Dev stack (E01 §5.3). Ports bind to 127.0.0.1 only. Images pinned by digest
+# (tag kept for readability). Secrets come from .env (see .env.example); a
+# missing one stops compose with its name.
+
+x-dev-build: &dev-build
+  context: .
+  dockerfile: .devcontainer/Dockerfile
+
+x-sqlserver-image: &sqlserver-image mcr.microsoft.com/mssql/server:2025-latest@sha256:8b39805405ae65bd6342cc9e848ee8fe33f7af819b85899654610c368ebfb901
+
+# Environment shared by the dev container and the runtime-profile agent.
+# All SQL clients use strict TLS (TDS 8.0) and trust the dev CA through SSL_CERT_DIR.
+x-agent-env: &agent-env
+  ASPNETCORE_ENVIRONMENT: Development
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+  OTEL_SERVICE_NAME: colorfly-aiagent
+  Colorfly__Email__Mode: Smtp
+  Colorfly__Email__Smtp__Host: mailpit
+  Colorfly__Email__Smtp__Port: "1025"
+  SSL_CERT_DIR: /etc/ssl/certs:/run/colorfly-ca
+  # The password of the certificate and the secret pepper are files in /run/secrets (init-secrets.sh).
+  Colorfly__DataProtection__CertificatePath: /run/secrets/dp-dev.pfx
+  # Optional: without a key the service starts, but the agent cannot answer.
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  # Optional: a cheaper model for development. Empty means claude-opus-5-5, the model of the product.
+  Agent__Llm__DevelopmentModel: ${COLORFLY_DEV_MODEL:-}
+  ConnectionStrings__AgentDb: "Server=sqlserver,1433;Database=colorfly_agent;User ID=colorfly_app;Password=${COLORFLY_DEV_SQL_APP_PASSWORD:?Set COLORFLY_DEV_SQL_APP_PASSWORD in .env};Encrypt=Strict;TrustServerCertificate=false"
+  ConnectionStrings__AgentDbMigrator: "Server=sqlserver,1433;Database=colorfly_agent;User ID=colorfly_migrator;Password=${COLORFLY_DEV_SQL_MIGRATOR_PASSWORD:?Set COLORFLY_DEV_SQL_MIGRATOR_PASSWORD in .env};Encrypt=Strict;TrustServerCertificate=false"
+  ConnectionStrings__FakeTenantAReader: "Server=sqlserver,1433;Database=colorfly_fake_a;User ID=ai_reader_fake_a;Password=${COLORFLY_DEV_SQL_TENANT_PASSWORD:?Set COLORFLY_DEV_SQL_TENANT_PASSWORD in .env};Encrypt=Strict;TrustServerCertificate=false"
+  ConnectionStrings__FakeTenantBReader: "Server=sqlserver,1433;Database=colorfly_fake_b;User ID=ai_reader_fake_b;Password=${COLORFLY_DEV_SQL_TENANT_PASSWORD:?Set COLORFLY_DEV_SQL_TENANT_PASSWORD in .env};Encrypt=Strict;TrustServerCertificate=false"
+  ConnectionStrings__FakeTenantAWriter: "Server=sqlserver,1433;Database=colorfly_fake_a;User ID=ai_writer_fake_a;Password=${COLORFLY_DEV_SQL_TENANT_PASSWORD:?Set COLORFLY_DEV_SQL_TENANT_PASSWORD in .env};Encrypt=Strict;TrustServerCertificate=false"
+
+services:
+  # One-shot: dev CA, SQL Server certificate and the agent's secrets under .secrets/ (idempotent).
+  # Root, because Linux creates missing bind sources as root:root and only root
+  # can give the server key to the SQL Server user (uid 10001, mode 0600).
+  certs:
+    build: *dev-build
+    user: "0"
+    command: ["bash", "/opt/colorfly/init-secrets.sh", "/secrets"]
+    volumes:
+      - ./scripts/dev/init-secrets.sh:/opt/colorfly/init-secrets.sh:ro
+      - ./.secrets:/secrets
+    restart: "no"
+
+  dev:
+    build: *dev-build
+    command: ["bash", "scripts/dev/start-dev.sh"] # starts the agent API too, once run-agent.sh has built it
+    working_dir: /workspace
+    environment:
+      <<: *agent-env
+      ASPNETCORE_URLS: http://+:8080
+      Colorfly__DataRoot: /workspace # prompts, tools and catalogue of the repository
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    ports:
+      - "127.0.0.1:8080:8080"   # public API
+      - "127.0.0.1:8081:8081"   # admin API
+    volumes:
+      - .:/workspace
+      - ./.secrets/ca:/run/colorfly-ca:ro
+      - ./.secrets/agent:/run/secrets:ro
+      - nuget:/home/app/.nuget/packages
+      - registry:/var/lib/colorfly/registry
+      - dpkeys:/var/lib/colorfly/keys
+      - files:/var/lib/colorfly/files
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      sqlinit:
+        condition: service_completed_successfully
+
+  sqlserver:
+    image: *sqlserver-image
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:14333:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+      - ./docker/sqlserver/mssql.conf:/var/opt/mssql/mssql.conf:ro
+      - ./.secrets/sqlserver:/etc/colorfly-tls:ro
+      - ./.local/backups:/var/opt/mssql/backup:ro
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+    healthcheck:
+      # Trusts the certificate (-C): local SA probe inside the container only.
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  # One-shot: runs docker/sqlserver/init/[0-9][0-9]_*.sql as SA (idempotent).
+  sqlinit:
+    image: *sqlserver-image
+    entrypoint: ["bash", "/init/run-init.sh"]
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      COLORFLY_DEV_SQL_APP_PASSWORD: ${COLORFLY_DEV_SQL_APP_PASSWORD:?Set COLORFLY_DEV_SQL_APP_PASSWORD in .env}
+      COLORFLY_DEV_SQL_MIGRATOR_PASSWORD: ${COLORFLY_DEV_SQL_MIGRATOR_PASSWORD:?Set COLORFLY_DEV_SQL_MIGRATOR_PASSWORD in .env}
+      COLORFLY_DEV_SQL_TENANT_PASSWORD: ${COLORFLY_DEV_SQL_TENANT_PASSWORD:?Set COLORFLY_DEV_SQL_TENANT_PASSWORD in .env}
+    volumes:
+      - ./docker/sqlserver/init:/init:ro
+      - ./docker/sqlserver/ai:/ai:ro
+      - ./.local/backups:/var/opt/mssql/backup:ro
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
+    ports:
+      - "127.0.0.1:8025:8025"   # web UI; SMTP 1025 stays internal
+
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5@sha256:e2b7cf9a4ead932de46c6fa2a289c7d6159cfcf06a51aa65f38253a8fae75407
+    environment:
+      DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "127.0.0.1:18888:18888" # UI; OTLP 18889 stays internal
+
+  # Production image run locally, next to dev:
+  #   GIT_SHA=$(git rev-parse HEAD) docker compose --profile runtime build agent
+  #   docker compose --profile runtime up -d --no-deps agent
+  # --no-deps while the stack runs: sqlinit is not run again.
+  agent:
+    profiles: [runtime]
+    image: colorfly-aiagent:local
+    build:
+      context: .
+      dockerfile: docker/agent.Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-} # shown by /version
+    environment:
+      <<: *agent-env
+    ports:
+      - "127.0.0.1:9080:8080"   # public API
+      - "127.0.0.1:9081:8081"   # admin API
+    volumes:
+      - ./.secrets/ca:/run/colorfly-ca:ro
+      - ./.secrets/agent:/run/secrets:ro
+      - registry:/var/lib/colorfly/registry
+      - dpkeys:/var/lib/colorfly/keys
+      - files:/var/lib/colorfly/files
+    depends_on:
+      sqlinit:
+        condition: service_completed_successfully
+    stop_grace_period: 40s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  # Web test chat client, dev and staging only (CON-028, E03 5.11): http://localhost:8300
+  testclient-web:
+    profiles: [dev, staging]
+    build:
+      context: .
+      dockerfile: testclient/docker/web.Dockerfile
+    ports:
+      - "127.0.0.1:8300:8080"
+    depends_on:
+      - testclient-relay
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  # Holds the test tenants' credentials, so it publishes no host port.
+  testclient-relay:
+    profiles: [dev, staging]
+    build: &testclient-relay-build
+      context: .
+      dockerfile: testclient/docker/relay.Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      TestClient__Environment: Development
+      TestClient__AgentBaseUrl: http://dev:8080
+      TestClient__AgentControlDirectory: /control # restarts the agent of scripts/dev/run-agent.sh
+      # chat-agent passes the browser's Host on, so the address it is opened by (CHAT_AGENT_BIND) must be allowed too.
+      AllowedHosts: localhost;127.0.0.1;${CHAT_AGENT_BIND:-127.0.0.1}
+      # Sign-in with the email and password of TBL_USER_MAS (Development only). testclient_login reads only the
+      # sign-in columns of that table (docker/sqlserver/init/02d_testclient_login.sql). A tenant not listed cannot sign in.
+      TestClient__Login__ConnectionString: "Server=sqlserver,1433;User ID=testclient_login;Password=${COLORFLY_DEV_SQL_TENANT_PASSWORD:?Set COLORFLY_DEV_SQL_TENANT_PASSWORD in .env};Encrypt=Strict;TrustServerCertificate=false"
+      TestClient__Login__Databases__fake-a: colorfly_fake_a
+      TestClient__Login__Databases__fake-b: colorfly_fake_b
+      SSL_CERT_DIR: /etc/ssl/certs:/run/colorfly-ca
+    volumes:
+      - ./.secrets/dev-tenants.json:/run/secrets/testclient-tenants.json:ro
+      - ./.local/dev-agent:/control
+      - ./.secrets/ca:/run/colorfly-ca:ro
+    depends_on:
+      testclient-init:
+        condition: service_completed_successfully
+      sqlinit:
+        condition: service_completed_successfully
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  # Chat agent web UI (chat-agent/), Vite dev server with hot reload: http://localhost:5173
+  # Sign-in goes through testclient-relay (/relay); the chat is still static. Start both with:
+  #   docker compose --profile dev --profile chat-agent up -d testclient-relay chat-agent
+  chat-agent:
+    profiles: [chat-agent]
+    image: node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
+    working_dir: /app
+    command: ["sh", "-c", "npm ci --no-audit --no-fund --ignore-scripts && npm run dev"]
+    environment:
+      CHAT_AGENT_POLL: "1" # changes made on a Windows host raise no file events in the container
+      RELAY_URL: http://testclient-relay:8080 # sign-in and agent calls; start it with --profile dev
+      # Optional question bank for the Questions panel. It holds client questions, so it lives in .local (ignored by
+      # git and Docker); the dev server gives it to signed-in users only. Without the file the panel is not shown.
+      CHAT_AGENT_QUESTION_BANK: /question-bank/question-bank.json
+    ports:
+      # This PC only by default. To open it to the local network, set CHAT_AGENT_BIND in .env to this
+      # PC's network address (not 0.0.0.0: the relay's AllowedHosts needs the address the browser uses) and
+      # allow TCP 5173 in the firewall for Private networks.
+      - "${CHAT_AGENT_BIND:-127.0.0.1}:5173:5173"
+      # Always also on this PC as http://localhost:5174: browsers allow the microphone on localhost, never on a
+      # plain-http network address. A second port, so it never clashes with the line above.
+      - "127.0.0.1:${CHAT_AGENT_LOCAL_PORT:-5174}:5173"
+    volumes:
+      - ./chat-agent:/app
+      - chat-agent-node-modules:/app/node_modules
+      - ./.local/question-bank:/question-bank:ro
+
+  # One-shot: an empty tenants file until the dev tenants are seeded. Without it
+  # Docker would create a folder named dev-tenants.json for the mount above.
+  testclient-init:
+    profiles: [dev, staging]
+    build: *testclient-relay-build
+    user: "0"
+    network_mode: none
+    entrypoint:
+      - sh
+      - -euc
+      - |
+        file=/secrets/dev-tenants.json
+        if [ -d "$$file" ]; then rmdir "$$file"; fi
+        if [ ! -e "$$file" ]; then
+          echo '{"tenants":[]}' > "$$file"
+          chown 1654:1654 "$$file" && chmod 600 "$$file" || true
+        fi
+        chown 1654:1654 /control || true
+    volumes:
+      - ./.secrets:/secrets
+      - ./.local/dev-agent:/control
+    restart: "no"
+
+volumes:
+  nuget:
+  sqldata:
+  registry:
+  dpkeys:
+  files:
+  chat-agent-node-modules:

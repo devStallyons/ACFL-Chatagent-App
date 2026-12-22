@@ -1,0 +1,27 @@
+# Parts of the interpretation line (E05 section 3.3). Code puts them together and joins them with a dot.
+generated: "{purpose} (generated query)"
+filters: "for {filters}"
+more: "{count} more filters"
+period: "from {from} to {to}"
+range: "{from} to {to}"
+compared: "compared with {periods}"
+grouping: "by {dims}"
+kpi: "\"sales\" read as {kpi} (default for your role)"
+kpi_ranking: "ranked by {kpi}, as no KPI was named (default for your role)"
+scope: "scope: {scope}"
+scope_area: "{role} area of {user}"
+scope_dealer: "dealer {user}"
+scope_all: all data incl. UnMapped
+scope_unresolved: not resolved
+year_basis: "year to date counted from 1 April (to confirm)"
+unit: "values in {unit}"
+and: " and "
+data: "data: {datasets}"
+dataset: "{dataset} up to {date}"
+dataset_own_period: "{dataset} up to {date} (for {period})"
+dataset_unknown: "{dataset}: as-of date not available"
+data_unreadable: data dates not available
+stale: "Note: {dataset} data is {days} days old."
+tier1: Report
+tier2: Defined metric
+tier3: Generated, not verified

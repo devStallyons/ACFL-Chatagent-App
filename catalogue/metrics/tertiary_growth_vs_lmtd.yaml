@@ -1,0 +1,29 @@
+schemaVersion: 1
+kind: metric
+id: tertiary_growth_vs_lmtd
+version: 1
+status: active
+title:
+  en: "Tertiary growth vs last month %"
+  hi: "पिछले महीने से टर्शियरी वृद्धि %"
+description:
+  en: Change of the units billed to dealers in percent against the same days of the month before.
+synonyms:
+  en: [tertiary growth, billing growth, sell-in growth]
+  hi: [टर्शियरी वृद्धि]
+  hinglish: [billing kitni badhi, tertiary growth kitni, billing pichle mahine se]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: tertiary
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [tertiary]
+unitScale: percent
+derived: { op: period_growth, inputs: [{ metric: tertiary_volume }], compareTo: lmtd }
+zeroBaseReason: no_base
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: percent
+maxDateSpanDays: 31
+pii: none

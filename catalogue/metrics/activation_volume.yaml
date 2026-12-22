@@ -1,0 +1,33 @@
+schemaVersion: 1
+kind: metric
+id: activation_volume
+version: 1
+status: active
+title:
+  en: Activation units
+  hi: एक्टिवेशन यूनिट
+description:
+  en: >-
+    Phones that consumers have switched on for the first time, which stands for sales over the counter (sell-out).
+    Returns count as negative.
+synonyms:
+  en: [activation, sell-out, consumer sales, retail sales, counter sales, phones sold]
+  hi: [एक्टिवेशन, ग्राहक बिक्री]
+  hinglish: [activation kitna hua, kitne phone bike, kitna activate hua, counter sale]
+exampleQuestions:
+  - aaj kitne phone activate hue?
+  - Activation by week since October
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: activation
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: units
+expression: { aggregate: sum, column: activation_qty }
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: int
+unit: units
+pii: none

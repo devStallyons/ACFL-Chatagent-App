@@ -1,0 +1,30 @@
+schemaVersion: 1
+kind: metric
+id: tertiary_growth_vs_lymtd
+version: 1
+status: active
+title:
+  en: "Tertiary growth vs last year %"
+  hi: "पिछले साल से टर्शियरी वृद्धि %"
+description:
+  en: >-
+    Change of the units billed to dealers in percent against the same days one year earlier, with the units of both
+    periods. Works for any period up to a year, for example October to November against the same months the year before.
+synonyms:
+  en: [tertiary growth vs last year, billing vs last year]
+  hi: [पिछले साल से टर्शियरी]
+  hinglish: [billing pichle saal se, tertiary last year se, billing saal dar saal]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: tertiary
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [tertiary]
+unitScale: percent
+derived: { op: period_growth, inputs: [{ metric: tertiary_volume }], compareTo: lymtd }
+zeroBaseReason: no_base
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: percent
+pii: none

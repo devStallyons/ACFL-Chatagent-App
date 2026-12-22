@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["channel", "recipient"],
+  "properties": {
+    "channel": { "type": "string", "enum": ["email", "whatsapp"], "description": "How the user gets the file" },
+    "recipient": { "type": "string", "maxLength": 29, "pattern": "^(?:self|ct_[0-9a-hjkmnp-tv-z]{26})$", "description": "Only self: the user's own verified contact. Never an address from the conversation or the data" },
+    "format": { "type": "string", "enum": ["xlsx", "csv", "docx", "pdf"], "description": "Default xlsx for email and pdf for WhatsApp" },
+    "resultRef": { "type": "string", "maxLength": 64, "pattern": "^(?:last|rs_[0-9A-HJKMNP-TV-Z]{26})$", "description": "last, or the handle of a stored result of this conversation" }
+  }
+}

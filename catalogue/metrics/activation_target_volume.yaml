@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: metric
+id: activation_target_volume
+version: 1
+status: active
+title:
+  en: Activation target units
+  hi: एक्टिवेशन लक्ष्य यूनिट
+description:
+  en: "Target in units for activation, for whole months. Months without a target count as 0."
+synonyms:
+  en: [activation target, activation target units, monthly target, goal]
+  hi: [एक्टिवेशन लक्ष्य, टारगेट]
+  hinglish: [activation ka target, target kitna hai, is mahine ka target]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: target
+owner: colorfly-catalogue
+baseView: ai.v_target_mdd
+grain: one row per month and MDD
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [target]
+unitScale: units
+expression: { aggregate: sum, column: activation_target_volume }
+timeDimension: target_month
+defaultTimeRange: this_month
+type: int
+unit: units
+pii: none

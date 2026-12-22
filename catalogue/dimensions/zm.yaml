@@ -1,0 +1,21 @@
+schemaVersion: 1
+kind: dimension
+id: zm
+version: 1
+status: active
+title:
+  en: ZM
+  hi: ZM
+synonyms:
+  en: [zonal manager, by zm]
+  hi: [ज़ोनल मैनेजर]
+  hinglish: [zm wise, zone wise]
+allowedRoles: [ADMIN, SH, BM, ZSM, ZM]
+view: ai.v_dealer_mapping
+column: zm_code
+sqlType: nvarchar(64)
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+hierarchy: true
+nullLabel: { en: UnMapped, hi: अनमैप्ड }
+pii: none

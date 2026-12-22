@@ -1,0 +1,33 @@
+schemaVersion: 1
+kind: metric
+id: growth_vs_lmtd
+version: 1
+status: active
+title:
+  en: "Activation growth vs last month %"
+  hi: "पिछले महीने से एक्टिवेशन वृद्धि %"
+description:
+  en: >-
+    Change of activation units in percent against the same days of the month before. A month that is too short ends on
+    its last day.
+synonyms:
+  en: [g/d, growth, growth vs last month, vs lmtd, decline, mom growth]
+  hi: [वृद्धि, पिछले महीने से तुलना]
+  hinglish: [pichle mahine se kitna badha, growth kitni hai, kitna ghata, badha ya ghata]
+exampleQuestions:
+  - Is mahine ka activation pichle mahine se kitna zyada hai?
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: activation
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: percent
+derived: { op: period_growth, inputs: [{ metric: activation_volume }], compareTo: lmtd }
+zeroBaseReason: no_base
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: percent
+maxDateSpanDays: 31
+pii: none

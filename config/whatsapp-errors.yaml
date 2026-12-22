@@ -1,0 +1,42 @@
+# Error codes of the WhatsApp Cloud API and what a send does with them (E10 BR-DLV-E10-60, -61, FR-DLV-014).
+# transient: tried again after 1, 5 and 15 minutes. permanent: Failed at once. template: Failed at once, and the template
+# is paused until an admin resumes it. A code in none of the lists follows its HTTP status: 429 and 5xx are transient,
+# other 4xx permanent.
+# To be checked against the error reference of Meta at build time and each quarter [ASSUMPTION].
+version: 1
+transient:
+  - 1        # unknown API error
+  - 2        # service temporarily unavailable
+  - 4        # too many calls of the app
+  - 80007    # rate limit of the business account
+  - 130429   # throughput limit reached
+  - 131000   # something went wrong
+  - 131016   # service unavailable
+  - 131048   # spam rate limit
+  - 131056   # too many messages to the same number
+  - 131057   # account in maintenance
+  - 133004   # server temporarily unavailable
+permanent:
+  - 10       # permission denied
+  - 100      # invalid parameter
+  - 190      # access token expired
+  - 131005   # access denied
+  - 131008   # required parameter missing
+  - 131009   # parameter value not valid
+  - 131021   # recipient is the sender
+  - 131026   # message undeliverable: not a WhatsApp user or old app
+  - 131030   # recipient not in the allowed list (test number)
+  - 131031   # business account locked
+  - 131042   # payment problem
+  - 131047   # more than 24 hours since the last message of the user
+  - 131051   # message type not supported
+  - 131052   # media could not be downloaded
+  - 131053   # media could not be uploaded: type and content do not match
+template:
+  - 132000   # number of parameters does not match
+  - 132001   # template does not exist in this language
+  - 132005   # translated text too long
+  - 132007   # format character policy violated
+  - 132012   # parameter format does not match
+  - 132015   # template paused
+  - 132016   # template disabled

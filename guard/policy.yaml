@@ -1,0 +1,8 @@
+# Size limits of one statement of the model.
+limits:
+  characters: 8000
+  nodes: 2000
+  depth: 10
+  joins: 8
+  list_items: 500
+  common_table_expressions: 10

@@ -1,0 +1,9 @@
+# LF everywhere: scripts and config run inside Linux containers.
+* text=auto eol=lf
+
+# Binary files: no line-ending conversion, no textual diff.
+*.png binary
+*.bak binary
+*.pfx binary
+*.xlsx binary
+*.docx binary

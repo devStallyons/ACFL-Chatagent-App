@@ -1,0 +1,8 @@
+schemaVersion: 1
+kind: timeDimension
+id: kpi_date
+view: ai.v_kpi_daily
+column: kpi_date
+sqlType: date
+timezone: Asia/Kolkata
+grains: [day, week, month, quarter, fy]

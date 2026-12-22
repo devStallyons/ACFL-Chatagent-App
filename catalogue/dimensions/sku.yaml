@@ -1,0 +1,24 @@
+schemaVersion: 1
+kind: dimension
+id: sku
+version: 1
+status: active
+title:
+  en: SKU (model code)
+  hi: SKU (मॉडल कोड)
+synonyms:
+  en: [model code, variant, by sku]
+  hi: [मॉडल कोड]
+  hinglish: [sku wise, model code wise]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+view: ai.v_dim_model
+column: model_code
+alsoOn:
+  - { view: ai.v_kpi_daily, column: model_code }
+  - { view: ai.v_stock_dealer, column: model_code }
+  - { view: ai.v_stock_mdd, column: model_code }
+sqlType: nvarchar(64)
+filterOps: [eq, ne, in, not_in, contains]
+lookup: { enabled: true, maxValues: 20 }
+nullLabel: { en: Not in model list, hi: मॉडल सूची में नहीं }
+pii: none

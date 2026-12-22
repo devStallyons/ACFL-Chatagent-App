@@ -1,0 +1,8 @@
+schemaVersion: 1
+kind: timeDimension
+id: dealer_day
+view: ai.v_dealer_day
+column: day_date
+sqlType: date
+timezone: Asia/Kolkata
+grains: [day, week, month, quarter, fy]

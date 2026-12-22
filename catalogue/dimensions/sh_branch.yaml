@@ -1,0 +1,21 @@
+schemaVersion: 1
+kind: dimension
+id: sh_branch
+version: 1
+status: active
+title:
+  en: Branch (SH)
+  hi: ब्रांच (SH)
+synonyms:
+  en: [branch, sh, state head]
+  hi: [ब्रांच]
+  hinglish: [branch wise, kaunsi branch, sh ke hisaab se]
+allowedRoles: [ADMIN, SH]
+view: ai.v_dealer_mapping
+column: sh_code
+sqlType: nvarchar(64)
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+hierarchy: true
+nullLabel: { en: UnMapped, hi: अनमैप्ड }
+pii: none

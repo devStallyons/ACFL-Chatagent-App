@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:colorfly:events:table:v1",
+  "title": "colorfly.table",
+  "description": "Value of the AG-UI CUSTOM event colorfly.table (E03 5.5.2). Rows hold raw base values aligned with columns. Unknown fields are allowed.",
+  "type": "object",
+  "required": ["resultHandle", "columns", "rows", "totalRows", "truncated", "page"],
+  "properties": {
+    "resultHandle": { "type": "string", "pattern": "^rs_[0-9A-Za-z]{26}$" },
+    "title": { "type": "string", "maxLength": 120 },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["name", "label", "type", "format", "unit", "masked"],
+        "properties": {
+          "name": { "type": "string" },
+          "label": { "type": "string" },
+          "type": { "enum": ["string", "integer", "decimal", "date", "datetime", "month", "boolean"] },
+          "format": {
+            "enum": ["text", "integer", "decimal", "currency_inr", "percent", "date", "datetime", "month", "fy", "boolean"]
+          },
+          "decimals": { "type": "integer", "minimum": 0, "maximum": 4 },
+          "unit": { "type": ["string", "null"] },
+          "displayScale": { "enum": ["Cr", "lakh", "INR", null] },
+          "masked": { "type": "boolean" },
+          "role": { "enum": ["dimension", "measure"] }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "format": { "const": "currency_inr" } }, "required": ["format"] },
+            "then": {
+              "required": ["displayScale"],
+              "properties": { "displayScale": { "enum": ["Cr", "lakh", "INR"] } }
+            },
+            "else": { "properties": { "displayScale": { "type": "null" } } }
+          },
+          {
+            "if": { "properties": { "masked": { "const": true } }, "required": ["masked"] },
+            "then": { "properties": { "type": { "const": "string" } } }
+          }
+        ]
+      }
+    },
+    "rows": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "array",
+        "items": { "type": ["string", "number", "boolean", "null"] }
+      }
+    },
+    "totalRows": { "type": "integer", "minimum": 0 },
+    "truncated": { "type": "boolean" },
+    "page": {
+      "type": "object",
+      "required": ["offset", "size", "hasMore"],
+      "properties": {
+        "offset": { "type": "integer", "minimum": 0 },
+        "size": { "type": "integer", "minimum": 0 },
+        "hasMore": { "type": "boolean" }
+      }
+    },
+    "cellNotes": {
+      "description": "Words to show for a null cell whose base is zero or missing. row is the index in this page's rows, column a column name.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["row", "column", "reason", "text"],
+        "properties": {
+          "row": { "type": "integer", "minimum": 0 },
+          "column": { "type": "string" },
+          "reason": { "enum": ["no_target", "no_base", "no_sales", "no_data"] },
+          "text": { "type": "string", "maxLength": 80 }
+        }
+      }
+    }
+  }
+}

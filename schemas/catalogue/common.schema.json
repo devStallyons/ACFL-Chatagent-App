@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "Parts that several catalogue files use",
+  "$defs": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+    "entryId": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$" },
+    "object": { "type": "string", "pattern": "^ai\\.[A-Za-z_][A-Za-z0-9_]{0,127}$" },
+    "column": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$" },
+    "sqlType": {
+      "type": "string",
+      "pattern": "^(date|datetime2|bit|int|bigint|float|decimal\\([0-9]{1,2}, ?[0-9]{1,2}\\)|n?varchar\\([0-9]{1,4}\\))$"
+    },
+    "version": { "type": "integer", "minimum": 1 },
+    "status": { "enum": ["active", "deprecated", "draft"] },
+    "title": {
+      "type": "object",
+      "required": ["en", "hi"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "hi": { "type": "string", "minLength": 1, "maxLength": 80 }
+      }
+    },
+    "description": {
+      "type": "object",
+      "required": ["en"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "hi": { "type": "string", "minLength": 1, "maxLength": 400 }
+      }
+    },
+    "words": {
+      "type": "array",
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+    },
+    "synonyms": {
+      "type": "object",
+      "required": ["en", "hi", "hinglish"],
+      "additionalProperties": false,
+      "properties": {
+        "en": { "$ref": "#/$defs/words" },
+        "hi": { "$ref": "#/$defs/words" },
+        "hinglish": { "$ref": "#/$defs/words" }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 10,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+    },
+    "role": { "enum": ["ADMIN", "SH", "BM", "ZM", "ZSM", "ASM", "ABM", "SO", "TSE", "MDD", "SMD", "DEALER"] },
+    "roles": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/role" } },
+    "scopeColumn": {
+      "type": "object",
+      "required": ["column", "keyType", "mode"],
+      "additionalProperties": false,
+      "properties": {
+        "column": { "type": ["string", "null"], "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$" },
+        "keyType": { "enum": ["dealer", "accessory_dealer", "mdd", "none"] },
+        "mode": { "enum": ["predicate", "unscoped"] }
+      }
+    },
+    "datasets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,39}$" }
+    },
+    "unitScale": { "enum": ["INR", "INR_LAKH", "INR_CR", "units", "percent", "none"] },
+    "fieldType": { "enum": ["string", "int", "decimal", "currency", "percent", "date", "datetime", "bool"] },
+    "unit": { "type": "string", "minLength": 1, "maxLength": 20 },
+    "format": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "pii": { "enum": ["none", "name", "phone", "email", "address", "govt_id", "other"] },
+    "preset": {
+      "enum": [
+        "today", "yesterday", "this_week", "last_week", "this_month", "last_month", "this_quarter", "last_quarter", "this_fy",
+        "last_fy", "mtd", "ytd"
+      ]
+    },
+    "grain": { "enum": ["none", "day", "week", "month", "quarter", "fy"] },
+    "filterOp": { "enum": ["eq", "ne", "in", "not_in", "gte", "lte", "between", "contains"] },
+    "filters": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["dimension", "op", "values"],
+        "additionalProperties": false,
+        "properties": {
+          "dimension": { "$ref": "#/$defs/id" },
+          "op": { "$ref": "#/$defs/filterOp" },
+          "values": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "type": "string", "maxLength": 200 } }
+        }
+      }
+    },
+    "direction": { "enum": ["asc", "desc"] }
+  }
+}

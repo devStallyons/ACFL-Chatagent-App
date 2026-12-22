@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Colorfly.Agent.Api/Colorfly.Agent.Api.csproj" />
+    <Project Path="src/Colorfly.Agent.Catalogue/Colorfly.Agent.Catalogue.csproj" />
+    <Project Path="src/Colorfly.Agent.Cli/Colorfly.Agent.Cli.csproj" />
+    <Project Path="src/Colorfly.Agent.Core/Colorfly.Agent.Core.csproj" />
+    <Project Path="src/Colorfly.Agent.Eval/Colorfly.Agent.Eval.csproj" />
+    <Project Path="src/Colorfly.Agent.Infrastructure/Colorfly.Agent.Infrastructure.csproj" />
+    <Project Path="src/Colorfly.Agent.Migrations/Colorfly.Agent.Migrations.csproj" />
+    <Project Path="src/Colorfly.Agent.SqlGuard/Colorfly.Agent.SqlGuard.csproj" />
+  </Folder>
+  <Folder Name="/testclient/">
+    <Project Path="testclient/relay/Colorfly.TestClient.Relay.csproj" />
+  </Folder>
+</Solution>

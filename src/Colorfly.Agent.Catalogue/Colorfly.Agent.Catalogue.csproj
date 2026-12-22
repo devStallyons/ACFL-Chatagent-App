@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Colorfly.Agent.Infrastructure" />
+    <InternalsVisibleTo Include="Colorfly.Agent.Eval" />
+    <InternalsVisibleTo Include="colorfly-admin" />
+    <InternalsVisibleTo Include="Colorfly.Agent.Core.Tests" />
+    <InternalsVisibleTo Include="Colorfly.Agent.Infrastructure.IntegrationTests" />
+  </ItemGroup>
+
+  <!-- Inside the assembly: the schemas belong to this version of the loader, not to a version of the data files. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../schemas/catalogue/*.schema.json" LogicalName="schemas/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Colorfly.Agent.Core/Colorfly.Agent.Core.csproj" />
+  </ItemGroup>
+
+</Project>

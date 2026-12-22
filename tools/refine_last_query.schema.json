@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "addFilters": { "type": "array", "maxItems": 10, "description": "To replace a filter, remove it in the same call", "items": { "$ref": "#/$defs/Filter" } },
+    "removeFilters": { "type": "array", "maxItems": 10, "description": "Dimension ids whose filters go away", "items": { "type": "string", "maxLength": 64 } },
+    "setTimeRange": { "$ref": "#/$defs/TimeRange" },
+    "setDimensions": { "type": "array", "maxItems": 3, "description": "All dimensions of the changed query", "items": { "type": "string", "maxLength": 64 } },
+    "setTimeGrain": { "type": "string", "enum": ["none", "day", "week", "month", "quarter", "fy"] },
+    "setMetrics": { "type": "array", "minItems": 1, "maxItems": 5, "description": "All metrics of the changed query; not for a report", "items": { "type": "string", "maxLength": 64 } },
+    "setParameters": { "type": "array", "maxItems": 20, "description": "Report parameters that change; only for a report", "items": { "$ref": "#/$defs/Parameter" } },
+    "setSort": { "type": "array", "maxItems": 2, "items": { "$ref": "#/$defs/Sort" } },
+    "setLimit": { "type": "integer", "minimum": 1, "maximum": 5000 },
+    "display": { "$ref": "#/$defs/Display" }
+  }
+}

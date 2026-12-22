@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: metric
+id: dealer_stock_value
+version: 1
+status: active
+title:
+  en: Dealer stock value
+  hi: डीलर स्टॉक मूल्य
+description:
+  en: Value in rupees of the stock that dealers hold according to the newest snapshot.
+synonyms:
+  en: [dealer stock value, counter stock value, inventory value]
+  hi: [डीलर स्टॉक वैल्यू]
+  hinglish: [dealer stock ki value, kitne ka stock dealer pe, counter stock kitne ka]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: stock
+owner: colorfly-catalogue
+baseView: ai.v_stock_dealer
+grain: one row per snapshot day, dealer and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [stock_dealer]
+unitScale: INR
+expression: { aggregate: sum, column: stock_value }
+timeDimension: stock_dealer_date
+defaultTimeRange: today
+type: currency
+unit: INR
+pii: none

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["specSource", "recurrence", "channel", "recipient"],
+  "properties": {
+    "specSource": { "type": "string", "enum": ["last_query", "report"], "description": "last_query: the last query of this conversation; report: a report of the catalogue with reportId and parameters" },
+    "reportId": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$" },
+    "parameters": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/Parameter" } },
+    "recurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["freq"],
+      "properties": {
+        "freq": { "type": "string", "enum": ["daily", "weekly", "monthly", "hourly", "minutely", "yearly"], "description": "At most once a day: hourly and minutely are refused" },
+        "interval": { "type": "integer", "minimum": 1, "maximum": 12, "description": "Only 1 is possible" },
+        "byDay": { "type": "array", "maxItems": 7, "items": { "type": "string", "pattern": "^(?:[1-4]|-1)?(?:MO|TU|WE|TH|FR|SA|SU)$" }, "description": "Weekly: MO-SU. Monthly: 1MO-4MO or -1FR for the last Friday" },
+        "byMonthDay": { "type": "array", "maxItems": 5, "items": { "type": "integer", "minimum": -1, "maximum": 31 }, "description": "Monthly: 1-31, or -1 for the last day of the month" },
+        "hour": { "type": "integer", "minimum": 0, "maximum": 23, "description": "Hour in India time; leave it out for morning or evening" },
+        "minute": { "type": "integer", "minimum": 0, "maximum": 59, "description": "0, 15, 30 or 45" },
+        "timeWord": { "type": "string", "enum": ["morning", "evening"], "description": "When the user names no hour; morning is the company's report time" }
+      }
+    },
+    "format": { "type": "string", "enum": ["xlsx", "csv", "docx", "pdf"], "description": "Default xlsx" },
+    "channel": { "type": "string", "enum": ["email", "whatsapp"], "description": "How the user gets the file" },
+    "recipient": { "type": "string", "maxLength": 4, "pattern": "^self$", "description": "Always self: the user's own verified contact" }
+  }
+}

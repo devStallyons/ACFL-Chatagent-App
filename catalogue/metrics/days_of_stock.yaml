@@ -1,0 +1,33 @@
+schemaVersion: 1
+kind: metric
+id: days_of_stock
+version: 1
+status: active
+title:
+  en: Days of dealer stock (DOS)
+  hi: डीलर स्टॉक के दिन (DOS)
+description:
+  en: >-
+    How many days the stock of the dealers lasts at the average sell-out of the last 30 days. Without any sell-out
+    there is no figure. To be confirmed.
+synonyms:
+  en: [dos, days of stock, stock cover, slow moving, stock days]
+  hi: [स्टॉक के दिन]
+  hinglish: [stock kitne din ka hai, kitne din ka maal, dheere bikne wale model]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: stock
+owner: colorfly-catalogue
+baseView: ai.v_stock_dealer
+grain: one row per snapshot day, dealer and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [stock_dealer, activation]
+unitScale: none
+derived: { op: stock_cover, inputs: [{ metric: dealer_stock_qty }, { metric: activation_volume }] }
+acrossViews: true
+zeroBaseReason: no_sales
+openDecision: DR-0223
+timeDimension: stock_dealer_date
+defaultTimeRange: today
+type: decimal
+unit: days
+pii: none

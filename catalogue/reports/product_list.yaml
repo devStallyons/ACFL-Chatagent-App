@@ -1,0 +1,51 @@
+schemaVersion: 1
+kind: report
+id: product_list
+version: 1
+status: active
+title:
+  en: Product list
+  hi: प्रोडक्ट सूची
+description:
+  en: >-
+    The models of the product list with category, sub-category and segment: how many products there are and which ones,
+    for example all watches. The row count is the number of model codes. No units, no stock and no sales.
+synonyms:
+  en: [product list, model list, products we have, number of products, how many products, how many models, product range, list of watches, how many watch models]
+  hi: [प्रोडक्ट सूची, मॉडल सूची]
+  hinglish: [kitne product hain, kitne model hain, kaun kaun se model, model ki list]
+exampleQuestions:
+  - How many phone models are in our range?
+  - Enlist all the watches
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+owner: colorfly-catalogue
+grain: one row per model code
+scopeColumn: { column: null, keyType: none, mode: unscoped }
+freshnessDataset: [price_list]
+unitScale: none
+backing:
+  kind: view
+  object: ai.v_dim_model
+  defaultOrder:
+    - { column: product_name, direction: asc }
+    - { column: model_code, direction: asc }
+parameters:
+  - name: category
+    description: A category, or several with commas between them, for example "Accessories, Wearable".
+    type: lookup
+    filter: category
+    op: in
+    required: false
+  - { name: segment, type: lookup, filter: segment, required: false }
+  - name: subCategory
+    description: A word of the sub-category, for example watch for Watch and Smart Watch, or buds.
+    type: lookup
+    filter: sub_category
+    op: contains
+    required: false
+output:
+  - { name: product_name, label: { en: Model, hi: मॉडल }, type: string, pii: none }
+  - { name: model_code, label: { en: SKU (model code), hi: SKU (मॉडल कोड) }, type: string, pii: none }
+  - { name: category, label: { en: Category, hi: श्रेणी }, type: string, pii: none }
+  - { name: sub_category, label: { en: Sub-category, hi: उप-श्रेणी }, type: string, pii: none }
+  - { name: segment, label: { en: Segment, hi: सेगमेंट }, type: string, pii: none }

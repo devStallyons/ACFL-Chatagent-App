@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: metric
+id: gap_activation_secondary
+version: 1
+status: active
+title:
+  en: Gap activation - secondary
+  hi: एक्टिवेशन और सेकेंडरी का अंतर
+description:
+  en: Activation units minus the units that the MDD has received from upstream.
+synonyms:
+  en: [gap to secondary, activation minus secondary]
+  hi: [सेकेंडरी से अंतर]
+  hinglish: [secondary se gap, activation aur secondary ka fark, secondary gap kitna]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: gap
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation, secondary]
+unitScale: units
+derived: { op: difference, inputs: [{ metric: activation_volume }, { metric: secondary_volume }] }
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: int
+unit: units
+pii: none

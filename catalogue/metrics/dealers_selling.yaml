@@ -1,0 +1,35 @@
+schemaVersion: 1
+kind: metric
+id: dealers_selling
+version: 1
+status: active
+title:
+  en: Mapped dealers that sold
+  hi: बेचने वाले मैप्ड डीलर
+description:
+  en: >-
+    Mapped dealers with an activation in the period, for use next to dealer_count only. For how many dealers sold or
+    activated a phone use wod_sell_out: for the own dealers of a user it is the same number, and this one reads a
+    calendar of every dealer and day, which can take too long. It must never be added up over groups.
+synonyms:
+  en: [mapped dealers selling, dealers of the mapping that sold, active mapped dealers]
+  hi: [बेचने वाले मैप्ड डीलर]
+  hinglish: [mapped dealer mein se kitne ne becha, kitne mapped dealer active, mapping wale kitne dealer ne becha]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: width
+owner: colorfly-catalogue
+baseView: ai.v_dealer_day
+grain: one row per mapped dealer and day
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: none
+expression:
+  aggregate: count_distinct
+  column: dealer_code
+  where:
+    - { column: has_activation, sqlType: int, op: gt, value: "0" }
+timeDimension: dealer_day
+defaultTimeRange: mtd
+type: int
+unit: dealers
+pii: none

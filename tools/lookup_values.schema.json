@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dimension", "search"],
+  "properties": {
+    "dimension": { "type": "string", "maxLength": 64, "description": "Dimension id, or place for a place name" },
+    "search": { "type": "string", "minLength": 1, "maxLength": 100, "description": "The name as the user wrote it" },
+    "limit": { "type": "integer", "minimum": 1, "maximum": 20, "description": "Default 10" }
+  }
+}

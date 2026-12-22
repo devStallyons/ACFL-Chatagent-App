@@ -1,0 +1,32 @@
+schemaVersion: 1
+kind: report
+id: channel_stock
+version: 1
+status: active
+title:
+  en: Channel stock by model
+  hi: मॉडल के अनुसार चैनल स्टॉक
+description:
+  en: "Stock of the MDD and of its dealers by model, in units and value, from the newest snapshots."
+synonyms:
+  en: [stock report, channel stock, total stock, mdd and dealer stock]
+  hi: [कुल स्टॉक]
+  hinglish: [total stock kitna, mdd aur dealer ka stock, sabse zyada stock kis model ka]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: stock
+owner: colorfly-catalogue
+grain: one row per model
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [stock_mdd, stock_dealer]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [mdd_stock_qty, mdd_stock_value, dealer_stock_qty, dealer_stock_value]
+  dimensions: [model]
+  sort:
+    - { field: mdd_stock_qty, direction: desc }
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+  - { name: model, type: lookup, filter: model, required: false }
+  - { name: mdd, type: lookup, filter: mdd, required: false }
+defaultTimeRange: today

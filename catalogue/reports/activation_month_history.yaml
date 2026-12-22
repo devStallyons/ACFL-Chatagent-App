@@ -1,0 +1,32 @@
+schemaVersion: 1
+kind: report
+id: activation_month_history
+version: 1
+status: active
+title:
+  en: Activation month by month
+  hi: महीनेवार एक्टिवेशन
+description:
+  en: "Sell-out of every month in the period, up to three years."
+synonyms:
+  en: [month wise activation, monthly history, best month, monthly trend]
+  hi: [महीनेवार एक्टिवेशन]
+  hinglish: [mahine ke hisaab se activation, kaunsa mahina sabse accha, month wise dikhao]
+exampleQuestions:
+  - Which month was the best this year?
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: activation
+owner: colorfly-catalogue
+grain: one row per month
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [activation_volume, activation_value]
+  timeGrain: month
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+  - { name: segment, type: lookup, filter: segment, required: false }
+defaultTimeRange: this_fy
+maxDateSpanDays: 1100

@@ -1,0 +1,24 @@
+schemaVersion: 1
+kind: dimension
+id: price_split
+version: 1
+status: active
+title:
+  en: Below or above 40K
+  hi: 40K से कम या ज़्यादा
+synonyms:
+  en: [above 40k, below 40k, premium split]
+  hi: [40 हज़ार से ऊपर]
+  hinglish: [40k se upar, 40 hazaar se zyada]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+view: ai.v_dim_model
+column: dp
+sqlType: float
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+# By dealer price (dp). Which price the bands stand for is to be confirmed by the client.
+bands:
+  - { label: "<40K", below: 40000 }
+  - { label: ">=40K" }
+nullLabel: { en: Not in model list, hi: मॉडल सूची में नहीं }
+pii: none

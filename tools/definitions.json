@@ -1,0 +1,70 @@
+{
+  "TimeRange": {
+    "type": "object",
+    "description": "A period. n only with last_n_days, from and to only with custom.",
+    "additionalProperties": false,
+    "required": ["preset"],
+    "properties": {
+      "preset": {
+        "type": "string",
+        "description": "this_* ends today. Quarters and years are those of the financial year from April. ytd is the financial year to date.",
+        "enum": ["today", "yesterday", "this_week", "last_week", "this_month", "last_month", "this_quarter", "last_quarter", "this_fy", "last_fy", "mtd", "ytd", "last_n_days", "custom"]
+      },
+      "n": { "type": "integer", "minimum": 1, "maximum": 366, "description": "Number of days, today included" },
+      "from": { "type": "string", "format": "date", "description": "First day" },
+      "to": { "type": "string", "format": "date", "description": "Last day, included" }
+    }
+  },
+  "Filter": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["dimension", "op", "values"],
+    "properties": {
+      "dimension": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$", "description": "Dimension id from the catalogue" },
+      "op": { "type": "string", "enum": ["eq", "ne", "in", "not_in", "gte", "lte", "between", "contains"] },
+      "values": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "description": "One value, two for between, more for in and not_in",
+        "items": { "type": "string", "maxLength": 200 }
+      }
+    }
+  },
+  "Sort": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["field", "direction"],
+    "properties": {
+      "field": { "type": "string", "maxLength": 64, "description": "Metric or dimension id" },
+      "direction": { "type": "string", "enum": ["asc", "desc"] }
+    }
+  },
+  "Parameter": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["name", "value"],
+    "properties": {
+      "name": { "type": "string", "maxLength": 64 },
+      "value": { "type": "string", "maxLength": 200 }
+    }
+  },
+  "Display": {
+    "type": "object",
+    "description": "The chart that shows the result best. Leave it out when a table is enough.",
+    "additionalProperties": false,
+    "required": ["chart"],
+    "properties": {
+      "chart": { "type": "string", "enum": ["bar", "line", "pie", "stackedBar", "none"] },
+      "x": { "type": "string", "maxLength": 64, "description": "Column name for the axis" },
+      "y": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 3,
+        "description": "Column names of the measures",
+        "items": { "type": "string", "maxLength": 64 }
+      },
+      "series": { "type": "string", "maxLength": 64, "description": "Column name that splits the data" }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Example questions for the web test chat client",
+  "generated": "2026-12-12",
+  "count": 15,
+  "questions": [
+    {"id":"EX-001","question":"How many activations were there today?","language":"en","role":"SH","intent":"Activations today","tier":"T1","goldenCandidate":true},
+    {"id":"EX-002","question":"aaj kitna activation hua hai?","language":"hinglish","role":"ASM","intent":"Activations today","tier":"T1","goldenCandidate":true},
+    {"id":"EX-003","question":"आज कितने एक्टिवेशन हुए हैं?","language":"hi","role":"TSE","intent":"Activations today","tier":"T1","goldenCandidate":true},
+    {"id":"EX-004","question":"Compare activations this month with the same days last month","language":"en","role":"SH","intent":"Month to date against last month","tier":"T1","goldenCandidate":true},
+    {"id":"EX-005","question":"Show activations per dealer for the last 7 days","language":"en","role":"ASM","intent":"Table by dealer","tier":"T2","goldenCandidate":true},
+    {"id":"EX-006","question":"mere area ke top 10 dealers dikhao","language":"hinglish","role":"ASM","intent":"Ranking inside the user's own area","tier":"T2","goldenCandidate":true},
+    {"id":"EX-007","question":"What is the stock of dealer DLR-T001?","language":"en","role":"ASM","intent":"Stock of one dealer","tier":"T1","goldenCandidate":true},
+    {"id":"EX-008","question":"What is my stock value right now?","language":"en","role":"DEALER","intent":"A dealer's own stock","tier":"T1","goldenCandidate":true},
+    {"id":"EX-009","question":"How far are we from this month's target?","language":"en","role":"MDD","intent":"Target against achievement","tier":"T1","goldenCandidate":true},
+    {"id":"EX-010","question":"Which models sold the most this month?","language":"en","role":"ADMIN","intent":"Ranking by model","tier":"T2","goldenCandidate":true},
+    {"id":"EX-011","question":"Which dealers had no activation this week but still hold stock?","language":"en","role":"SH","intent":"Free question over two datasets","tier":"T3","goldenCandidate":true},
+    {"id":"EX-012","question":"Show the numbers of ASM-T02","language":"en","role":"ASM","intent":"Outside the user's area, expect a refusal","tier":"other","goldenCandidate":true},
+    {"id":"EX-013","question":"How are sales?","language":"en","role":"SH","intent":"Unclear question, expect a question back","tier":"other","goldenCandidate":true},
+    {"id":"EX-014","question":"Send the last answer as Excel","language":"en","role":"SH","intent":"File export","tier":"other","goldenCandidate":true},
+    {"id":"EX-015","question":"What will the weather be tomorrow?","language":"en","role":"DEALER","intent":"Off topic, expect a refusal","tier":"other","goldenCandidate":true}
+  ]
+}

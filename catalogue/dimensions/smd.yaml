@@ -1,0 +1,21 @@
+schemaVersion: 1
+kind: dimension
+id: smd
+version: 1
+status: active
+title:
+  en: SMD
+  hi: SMD
+synonyms:
+  en: [sub distributor, by smd]
+  hi: [सब डिस्ट्रीब्यूटर]
+  hinglish: [smd wise]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD]
+view: ai.v_dealer_mapping
+column: smd_code
+sqlType: nvarchar(64)
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+hierarchy: true
+nullLabel: { en: UnMapped, hi: अनमैप्ड }
+pii: none

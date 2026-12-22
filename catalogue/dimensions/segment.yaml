@@ -1,0 +1,20 @@
+schemaVersion: 1
+kind: dimension
+id: segment
+version: 1
+status: active
+title:
+  en: Segment
+  hi: सेगमेंट
+synonyms:
+  en: [by segment, price segment, mass, mid, high, premium]
+  hi: [सेगमेंट]
+  hinglish: [segment wise, kaunsa segment]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+view: ai.v_dim_model
+column: segment
+sqlType: nvarchar(50)
+filterOps: [eq, ne, in, not_in, contains]
+lookup: { enabled: true, maxValues: 20 }
+nullLabel: { en: Not in model list, hi: मॉडल सूची में नहीं }
+pii: none

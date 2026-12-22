@@ -1,0 +1,6 @@
+# Fixed answers for the case that there is no checked text of the model (E05 section 3.2).
+loop_limit: I could not work out how to answer that. Try naming the report or the measure and the period.
+model_safety: I can't help with that request.
+output_guard: I can't show that answer. Please ask about your sales, activation, stock or target reports.
+no_figures: I can't give figures for that, because I have not read any data for it. Try naming the report or the measure and the period.
+choose: Which one do you mean?

@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: metric
+id: activation_target_value
+version: 1
+status: active
+title:
+  en: Activation target value
+  hi: एक्टिवेशन लक्ष्य मूल्य
+description:
+  en: "Target in rupees for activation, for whole months. Months without a target count as 0."
+synonyms:
+  en: [activation target value, target amount, target in rupees]
+  hi: [एक्टिवेशन लक्ष्य राशि]
+  hinglish: [activation target ki value, target kitne rupaye ka, value target kitna]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: target
+owner: colorfly-catalogue
+baseView: ai.v_target_mdd
+grain: one row per month and MDD
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [target]
+unitScale: INR
+expression: { aggregate: sum, column: activation_target_value }
+timeDimension: target_month
+defaultTimeRange: this_month
+type: currency
+unit: INR
+pii: none

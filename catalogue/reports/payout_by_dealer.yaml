@@ -1,0 +1,33 @@
+schemaVersion: 1
+kind: report
+id: payout_by_dealer
+version: 1
+status: active
+title:
+  en: Payout by dealer
+  hi: डीलर के अनुसार पेआउट
+description:
+  en: "What every dealer earned per payout type in the months of the period, the highest first."
+synonyms:
+  en: [payout report, payout list, dealer payouts, scheme payout report]
+  hi: [पेआउट रिपोर्ट]
+  hinglish: [payout ki list, kis dealer ko kitna payout, payout report dikhao]
+exampleQuestions:
+  - Payout of every dealer last month
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: payout
+owner: colorfly-catalogue
+grain: "one row per dealer and payout type, the highest first"
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [payout]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [dealer_payout]
+  dimensions: [dealer, payout_type]
+  sort:
+    - { field: dealer_payout, direction: desc }
+parameters:
+  - { name: dealer, type: lookup, filter: dealer, required: false }
+  - { name: payoutType, type: lookup, filter: payout_type, required: false }
+defaultTimeRange: last_month

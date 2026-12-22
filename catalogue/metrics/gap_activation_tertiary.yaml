@@ -1,0 +1,30 @@
+schemaVersion: 1
+kind: metric
+id: gap_activation_tertiary
+version: 1
+status: active
+title:
+  en: Gap activation - tertiary
+  hi: एक्टिवेशन और टर्शियरी का अंतर
+description:
+  en: >-
+    Activation units minus the units billed to dealers. Above 0 dealers sell more than they buy, so their stock goes
+    down.
+synonyms:
+  en: [gap, gap between activation and billing, sell-out minus sell-in]
+  hi: [अंतर, गैप]
+  hinglish: [gap kitna hai, billing aur activation ka fark, kitna antar]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: gap
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation, tertiary]
+unitScale: units
+derived: { op: difference, inputs: [{ metric: activation_volume }, { metric: tertiary_volume }] }
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: int
+unit: units
+pii: none

@@ -1,0 +1,9 @@
+schemaVersion: 1
+kind: timeDimension
+id: payout_month
+view: ai.v_dealer_payout
+column: month_year
+sqlType: nvarchar(7)
+mode: month_text
+timezone: Asia/Kolkata
+grains: [month, quarter, fy]

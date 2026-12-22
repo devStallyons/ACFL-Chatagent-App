@@ -1,0 +1,20 @@
+schemaVersion: 1
+kind: dimension
+id: dealer_category
+version: 1
+status: active
+title:
+  en: Dealer category
+  hi: डीलर श्रेणी
+synonyms:
+  en: [type of dealer, outlet type]
+  hi: [डीलर का प्रकार]
+  hinglish: [dealer type wise, dealer category]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+view: ai.v_dealer_mapping
+column: dealer_category
+sqlType: nvarchar(100)
+filterOps: [eq, ne, in, not_in]
+lookup: { enabled: true, maxValues: 20 }
+nullLabel: { en: UnMapped, hi: अनमैप्ड }
+pii: none

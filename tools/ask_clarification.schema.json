@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["question", "options", "allowFreeText"],
+  "properties": {
+    "question": { "type": "string", "minLength": 5, "maxLength": 300, "description": "One short question in the reply language" },
+    "options": {
+      "type": "array",
+      "maxItems": 4,
+      "description": "The choices, or an empty list when only free text makes sense",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "value"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Shown on the button; the user's answer is this text" },
+          "value": { "type": "string", "minLength": 1, "maxLength": 200, "description": "What the choice stands for" }
+        }
+      }
+    },
+    "allowFreeText": { "type": "boolean" }
+  }
+}

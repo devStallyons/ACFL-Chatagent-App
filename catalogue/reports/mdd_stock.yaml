@@ -1,0 +1,31 @@
+schemaVersion: 1
+kind: report
+id: mdd_stock
+version: 1
+status: active
+title:
+  en: MDD stock by category
+  hi: श्रेणी के अनुसार MDD स्टॉक
+description:
+  en: "Stock in the warehouse of each MDD account by category, in units and value."
+synonyms:
+  en: [mdd stock report, distributor stock by category, tablet stock with mdd]
+  hi: [MDD स्टॉक रिपोर्ट]
+  hinglish: [mdd ka stock category wise, godown stock report, stock kitna hai abhi]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: stock
+owner: colorfly-catalogue
+grain: one row per MDD and category
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [stock_mdd]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [mdd_stock_qty, mdd_stock_value]
+  dimensions: [mdd, category]
+  sort:
+    - { field: mdd_stock_qty, direction: desc }
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+  - { name: mdd, type: lookup, filter: mdd, required: false }
+defaultTimeRange: today

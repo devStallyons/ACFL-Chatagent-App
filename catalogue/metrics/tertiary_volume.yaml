@@ -1,0 +1,30 @@
+schemaVersion: 1
+kind: metric
+id: tertiary_volume
+version: 1
+status: active
+title:
+  en: Tertiary units
+  hi: टर्शियरी यूनिट
+description:
+  en: "Units that the MDD has billed to dealers (the purchase of the dealer, sell-in). Returns count as negative."
+synonyms:
+  en: [tertiary, billing to dealers, dealer billing, sell-in, dealer purchase]
+  hi: [टर्शियरी, डीलर बिलिंग]
+  hinglish: [dealer ko billing, billing kitni hui, dealer ne kitna liya, sell-in kitna]
+exampleQuestions:
+  - Aaj dealers ko kitni billing hui?
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: tertiary
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [tertiary]
+unitScale: units
+expression: { aggregate: sum, column: tertiary_qty }
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: int
+unit: units
+pii: none

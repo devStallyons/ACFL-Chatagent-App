@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>colorfly-admin</AssemblyName>
+    <RootNamespace>Colorfly.Agent.Cli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Colorfly.Agent.Core.Tests" />
+    <InternalsVisibleTo Include="Colorfly.Agent.Infrastructure.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Colorfly.Agent.Core/Colorfly.Agent.Core.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.Catalogue/Colorfly.Agent.Catalogue.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.SqlGuard/Colorfly.Agent.SqlGuard.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.Infrastructure/Colorfly.Agent.Infrastructure.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.Eval/Colorfly.Agent.Eval.csproj" />
+    <ProjectReference Include="../Colorfly.Agent.Migrations/Colorfly.Agent.Migrations.csproj" />
+  </ItemGroup>
+
+</Project>

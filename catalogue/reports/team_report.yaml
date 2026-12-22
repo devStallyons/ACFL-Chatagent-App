@@ -1,0 +1,47 @@
+schemaVersion: 1
+kind: report
+id: team_report
+version: 1
+status: active
+title:
+  en: Team report
+  hi: टीम रिपोर्ट
+description:
+  en: >-
+    Every unit of the level below the user with sell-out, billing, their change against last month and the number of
+    selling dealers. Dealers without a mapping are one row.
+synonyms:
+  en: [team report, team performance, branch ranking, who is ahead, unmapped]
+  hi: [टीम रिपोर्ट]
+  hinglish: [kaunsi team peeche hai, team ka performance, kaun aage hai]
+exampleQuestions:
+  - Compare the branches for the current month
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD]
+kpi: activation
+owner: colorfly-catalogue
+grain: one row per unit of the level below the user
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation, tertiary]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [activation_volume, growth_vs_lmtd, tertiary_volume, tertiary_growth_vs_lmtd, wod_sell_out]
+  # The level below the user.
+  dimensionByRole:
+    ADMIN: sh_branch
+    SH: asm
+    BM: asm
+    ZM: asm
+    ZSM: asm
+    ASM: so
+    ABM: so
+    SO: tse
+    TSE: dealer
+    MDD: dealer
+    SMD: dealer
+  sort:
+    - { field: activation_volume, direction: desc }
+parameters:
+  - { name: category, type: lookup, filter: category, required: false }
+defaultTimeRange: mtd
+maxDateSpanDays: 31

@@ -1,0 +1,32 @@
+schemaVersion: 1
+kind: metric
+id: wod_sell_out
+version: 1
+status: active
+title:
+  en: Dealers selling (sell-out WOD)
+  hi: बेचने वाले डीलर
+description:
+  en: Number of different dealers with an activation in the period. It must never be added up over groups.
+synonyms:
+  en: [sell-out wod, dealers selling, selling outlets, activating dealers, width of distribution, dealers that activated a phone, how many dealers sold]
+  hi: [कितने डीलर ने बेचा]
+  hinglish: [kitne dealer ne becha, kitne counter pe bika, selling dealer kitne, kitne dealer ne activate kiya]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: width
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: none
+expression:
+  aggregate: count_distinct
+  column: dealer_code
+  where:
+    - { column: activation_qty, sqlType: bigint, op: gt, value: "0" }
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: int
+unit: dealers
+pii: none

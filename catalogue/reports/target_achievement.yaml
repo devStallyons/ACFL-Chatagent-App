@@ -1,0 +1,31 @@
+schemaVersion: 1
+kind: report
+id: target_achievement
+version: 1
+status: active
+title:
+  en: Target and achievement
+  hi: लक्ष्य और प्राप्ति
+description:
+  en: Every MDD account with sell-out and billing against the targets of the month.
+synonyms:
+  en: [target report, target vs achievement, achievement by mdd, mdd wise achievement]
+  hi: [लक्ष्य रिपोर्ट]
+  hinglish: [mdd wise target, target ka report, december ka target]
+exampleQuestions:
+  - Which MDD is behind its target?
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: target
+owner: colorfly-catalogue
+grain: one row per MDD
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation, tertiary, target]
+unitScale: INR
+backing:
+  kind: metrics
+  metrics: [achievement_pct, tertiary_achievement_pct]
+  dimensions: [mdd]
+parameters:
+  - { name: mdd, type: lookup, filter: mdd, required: false }
+defaultTimeRange: mtd
+maxDateSpanDays: 366

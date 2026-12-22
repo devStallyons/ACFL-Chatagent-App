@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:colorfly:events:chart:v1",
+  "title": "colorfly.chart",
+  "description": "Value of the AG-UI CUSTOM event colorfly.chart (E03 5.5.3). Everything a widget needs to draw the chart. Values are raw base values: money in rupees, percentages as ratios (0.125 is 12.5%). Unknown fields are allowed.",
+  "type": "object",
+  "required": ["chartId", "specVersion", "resultHandle", "kind", "title", "x", "y", "series", "otherBucket", "pngUrl", "altText"],
+  "properties": {
+    "chartId": { "type": "string", "pattern": "^ch_[0-9A-Za-z]{26}$" },
+    "specVersion": { "description": "A widget that does not know the version shows pngUrl.", "type": "integer", "minimum": 1 },
+    "resultHandle": { "type": "string", "pattern": "^rs_[0-9A-Za-z]{26}$" },
+    "kind": { "enum": ["bar", "line", "pie", "stackedBar"] },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "x": {
+      "type": "object",
+      "required": ["field", "label", "type", "values"],
+      "properties": {
+        "field": { "type": "string" },
+        "label": { "type": "string" },
+        "type": { "enum": ["category", "date", "month"] },
+        "values": {
+          "description": "Labels to show as they are; for date yyyy-MM-dd and for month yyyy-MM.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 500,
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "y": {
+      "description": "The measures. They share one unit and one scale, so there is one axis.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["field", "label", "format", "unit"],
+        "properties": {
+          "field": { "type": "string" },
+          "label": { "description": "Axis title, with the unit.", "type": "string" },
+          "format": { "enum": ["integer", "decimal", "currency_inr", "percent"] },
+          "unit": { "type": ["string", "null"] },
+          "displayScale": { "description": "For currency_inr: divide by 10,000,000 (Cr) or 100,000 (lakh) to show a value.", "enum": ["Cr", "lakh", "INR", null] },
+          "decimals": { "type": "integer", "minimum": 0, "maximum": 4 }
+        }
+      }
+    },
+    "series": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["key", "label", "yField", "data"],
+        "properties": {
+          "key": { "description": "Different for every series of the chart.", "type": "string" },
+          "label": { "type": "string" },
+          "yField": { "description": "A field of y.", "type": "string" },
+          "data": {
+            "description": "One value per entry of x.values; null when there is no value or it has no base.",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 500,
+            "items": { "type": ["number", "null"] }
+          }
+        }
+      }
+    },
+    "otherBucket": {
+      "description": "Set when there were more categories than the chart shows. summed: the last category is their sum. dropped: they are left out, and the title says so.",
+      "type": ["object", "null"],
+      "required": ["applied", "categoriesFolded", "mode"],
+      "properties": {
+        "applied": { "type": "boolean" },
+        "categoriesFolded": { "type": "integer", "minimum": 1 },
+        "mode": { "enum": ["summed", "dropped"] }
+      }
+    },
+    "pngUrl": { "type": ["string", "null"] },
+    "altText": { "description": "The chart in words, for a screen reader.", "type": "string", "minLength": 1, "maxLength": 500 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "pie" } }, "required": ["kind"] },
+      "then": { "properties": { "series": { "maxItems": 1 } } }
+    }
+  ]
+}

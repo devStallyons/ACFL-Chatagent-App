@@ -1,0 +1,84 @@
+# Fixed texts around an answer (E08). Code fills the names in braces; the model never sees or writes them.
+number_check: Showing the figures only; the summary could not be verified.
+tier3: This answer comes from a generated query that nobody has verified. Check the figures before you act on them.
+truncated: Showing the first {rows} rows. Ask for an export to get up to 1,00,000 rows.
+inline_limit: Showing {shown} of {total} rows.
+values_as_text: Some values are too large for a number and are shown as text.
+
+# Instead of figures
+empty: "No data found for {what}."
+empty_plain: No data found.
+not_loaded: "No {dataset} data loaded for {period}."
+newest_data: "The newest {dataset} data is from {day}."
+period: "{from} to {to}"
+
+# In a cell without a base, at most 80 characters. The same words stand for it everywhere.
+no_target: no target set
+no_base: "new, no base in {period}"
+no_base_plain: new, no base to compare with
+no_sales: "no sales in {period}"
+no_sales_plain: no sales
+no_sales_30_days: no sell-out in 30 days
+no_target_text: "No target uploaded for {month}."
+
+# Charts
+other: Other
+chart_title: "{measure} by {x}"
+chart_title_series: "{measure} by {x} and {series}"
+chart_top: "(top {shown} of {count})"
+chart_bar: "Bar chart of {title}."
+chart_line: "Line chart of {title}."
+chart_pie: "Pie chart of {title}."
+chart_stackedBar: "Stacked bar chart of {title}."
+chart_points: "{count} categories. Highest: {high} {highValue}. Lowest: {low} {lowValue}."
+chart_points_total: "{count} categories. Highest: {high} {highValue}. Lowest: {low} {lowValue}, total {total}."
+chart_skipped: Too many points for a chart; see the table.
+
+# Files (E09)
+export_ready: Your file is ready.
+export_truncated: "The file has the first {rows} rows; there are more. Choose a shorter period or a filter to get all of them."
+export_large: "Preparing a large file ({rows} rows). This can take up to a minute."
+export_large_more: "Preparing a large file (more than {rows} rows). This can take up to a minute."
+export_queued: It is queued behind other files, so it can take a little longer.
+export_later: Your file will appear in this chat when it is ready.
+export_failed: The file could not be created. Please try again.
+export_report: Report
+export_interpretation: Interpretation
+export_tier: Source
+export_period: Period
+export_filters: Filters
+export_company: Company
+export_generated: Generated at
+export_rows: Rows
+export_cut: Cut off
+export_yes: "Yes"
+export_no: "No"
+export_catalogue: Catalogue version
+export_reference: Reference
+export_subtitle: "{company} · Generated {time}"
+export_doc_rows: "Showing {shown} of {rows} rows. Ask for Excel for the full data."
+export_doc_columns: "Showing {shown} of {columns} columns. Ask for Excel for the full data."
+export_chart_unavailable: Chart unavailable
+export_page: "Page {page} of {pages}"
+export_ref: "Ref {reference}"
+
+# Names of the datasets
+dataset_activation: activation
+dataset_tertiary: tertiary
+dataset_secondary: secondary
+dataset_target: target
+dataset_stock_dealer: dealer stock
+dataset_stock_mdd: MDD stock
+dataset_market_os: market outstanding
+dataset_price_list: price list
+
+# "How was this calculated?" (E08 UC-ANS-04). The SQL itself follows in a second text that starts with "SQL:".
+explain_none: There is no earlier answer in this conversation to explain.
+explain_report: "Source: the verified report \"{title}\". It reads {source}."
+explain_metrics: "Source: defined metrics of the catalogue."
+explain_metric: "{name}: {description}."
+explain_metric_unit: "{name}: {description} ({unit})."
+explain_grouping: "Grouped by: {dims}."
+explain_filters: "Filters: {filters}."
+explain_sql: "Source: a query the AI wrote for \"{purpose}\". Generated, not verified."
+sql_hidden: The query text is not shown for your role.

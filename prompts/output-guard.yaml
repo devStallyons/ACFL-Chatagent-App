@@ -1,0 +1,14 @@
+# What a text of the model must not contain (E05 section 3.4). The canary, the names of other tenants and the hosts of
+# the databases are checked as well; they are not in this file. Case is ignored unless the pattern says otherwise.
+patterns:
+  # The equals sign is part of it: "Data source: monthly sales report" is a normal sentence.
+  connection_string: '(?:\b(?:server|data source|initial catalog|user id|uid|password|pwd))\s*='
+  tenant_secret: 'sk_[A-Za-z0-9_-]{20,}'
+  anthropic_key: 'sk-ant-'
+  pem_block: '-----BEGIN'
+  aws_key: '(?-i:AKIA[0-9A-Z]{16})'
+  tenant_identifier: 'tn_[0-9A-HJKMNP-TV-Z]{26}'
+internal_hosts:
+  - host.docker.internal
+  - aspire-dashboard
+  - colorfly_agent

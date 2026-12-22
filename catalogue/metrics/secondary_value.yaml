@@ -1,0 +1,29 @@
+schemaVersion: 1
+kind: metric
+id: secondary_value
+version: 1
+status: active
+title:
+  en: Secondary value
+  hi: सेकेंडरी मूल्य
+description:
+  en: Value in rupees of what the MDD has received from upstream. There is no dealer in this data.
+synonyms:
+  en: [secondary value, purchase amount, inward value]
+  hi: [सेकेंडरी वैल्यू]
+  hinglish: [kitne ka maal aaya, secondary ki value, inward kitne ka]
+allowedRoles: [ADMIN, MDD, SMD]
+kpi: secondary
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: mdd_code, keyType: mdd, mode: predicate }
+freshnessDataset: [secondary]
+unitScale: INR
+expression: { aggregate: sum, column: secondary_value }
+timeDimension: kpi_date
+defaultTimeRange: mtd
+type: currency
+unit: INR
+allowedFilters: [mdd, model, sku, category, sub_category, segment, sub_segment, network_type, focus_model, price_band, price_split]
+pii: none

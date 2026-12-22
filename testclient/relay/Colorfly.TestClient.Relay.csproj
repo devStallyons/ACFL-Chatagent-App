@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Dev and staging tool, not part of the product (CON-028). The version ends up in X-Colorfly-Client. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Sign-in against TBL_USER_MAS of a tenant database, Development only (LoginEndpoints). -->
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Colorfly.TestClient.Relay.Tests" />
+  </ItemGroup>
+
+</Project>

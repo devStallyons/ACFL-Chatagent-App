@@ -1,0 +1,12 @@
+# Words that stop all WhatsApp reports to a number (E10 BR-DLV-E10-11). A message matches when, trimmed and in upper case,
+# it is one of these exactly; "please stop" or "STOP!" do not. Hindi in NFC; the message is normalised the same way.
+version: 1
+keywords:
+  - STOP
+  - UNSUBSCRIBE
+  - STOP REPORTS
+  - बंद
+  - बंद करो
+  - रोको
+payloads:
+  - STOP_REPORTS

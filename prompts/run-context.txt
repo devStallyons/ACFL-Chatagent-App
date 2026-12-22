@@ -1,0 +1,11 @@
+<run_context>
+today: {today}, India time
+financial_year: {financial_year}, April to March
+portal_role: {role}
+reply_language: {language}
+data_access: {data_access}
+sql_allowed_for_role: {tier3}
+row_scope: {scope}
+kpi_meant_by_sales: {sales_default}
+last_query: {last_query}
+</run_context>

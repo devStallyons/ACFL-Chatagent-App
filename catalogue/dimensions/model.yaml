@@ -1,0 +1,20 @@
+schemaVersion: 1
+kind: dimension
+id: model
+version: 1
+status: active
+title:
+  en: Model
+  hi: मॉडल
+synonyms:
+  en: [phone, handset, product, by model]
+  hi: [मॉडल, फ़ोन]
+  hinglish: [model wise, kaunsa model, kaunsa phone]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+view: ai.v_dim_model
+column: product_name
+sqlType: nvarchar(200)
+filterOps: [eq, ne, in, not_in, contains]
+lookup: { enabled: true, maxValues: 20 }
+nullLabel: { en: Not in model list, hi: मॉडल सूची में नहीं }
+pii: none

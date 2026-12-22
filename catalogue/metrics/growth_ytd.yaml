@@ -1,0 +1,31 @@
+schemaVersion: 1
+kind: metric
+id: growth_ytd
+version: 1
+status: active
+title:
+  en: "Activation growth year to date %"
+  hi: "साल भर की एक्टिवेशन वृद्धि %"
+description:
+  en: >-
+    Change of activation units since 1 April in percent against the same part of the last financial year. Whether the
+    year starts in April or January is to be confirmed.
+synonyms:
+  en: [ytd growth, year to date growth, vs lytd]
+  hi: [इस साल की वृद्धि]
+  hinglish: [saal bhar ki growth, ytd growth kitni, is saal ab tak growth]
+allowedRoles: [ADMIN, SH, BM, ZM, ZSM, ASM, ABM, SO, TSE, MDD, SMD, DEALER]
+kpi: activation
+owner: colorfly-catalogue
+baseView: ai.v_kpi_daily
+grain: one row per day, dealer, MDD and model
+scopeColumn: { column: dealer_code, keyType: dealer, mode: predicate }
+freshnessDataset: [activation]
+unitScale: percent
+derived: { op: period_growth, inputs: [{ metric: activation_volume }], compareTo: lytd }
+zeroBaseReason: no_base
+openDecision: DR-0223
+timeDimension: kpi_date
+defaultTimeRange: ytd
+type: percent
+pii: none

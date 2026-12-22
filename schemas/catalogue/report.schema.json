@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "report.schema.json",
+  "title": "catalogue/reports/<id>.yaml",
+  "type": "object",
+  "required": [
+    "schemaVersion", "kind", "id", "version", "status", "title", "description", "synonyms", "allowedRoles", "owner", "grain",
+    "scopeColumn", "freshnessDataset", "unitScale", "backing", "parameters"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "kind": { "const": "report" },
+    "id": { "$ref": "common.schema.json#/$defs/entryId" },
+    "version": { "$ref": "common.schema.json#/$defs/version" },
+    "status": { "$ref": "common.schema.json#/$defs/status" },
+    "replacedBy": { "$ref": "common.schema.json#/$defs/entryId" },
+    "title": { "$ref": "common.schema.json#/$defs/title" },
+    "description": { "$ref": "common.schema.json#/$defs/description" },
+    "synonyms": { "$ref": "common.schema.json#/$defs/synonyms" },
+    "exampleQuestions": { "$ref": "common.schema.json#/$defs/questions" },
+    "allowedRoles": { "$ref": "common.schema.json#/$defs/roles" },
+    "owner": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "kpi": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+    "grain": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "scopeColumn": { "$ref": "common.schema.json#/$defs/scopeColumn" },
+    "freshnessDataset": { "$ref": "common.schema.json#/$defs/datasets" },
+    "unitScale": { "$ref": "common.schema.json#/$defs/unitScale" },
+    "backing": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["view", "metrics"] },
+        "object": { "$ref": "common.schema.json#/$defs/object" },
+        "count": { "$ref": "common.schema.json#/$defs/column" },
+        "defaultOrder": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["column", "direction"],
+            "additionalProperties": false,
+            "properties": {
+              "column": { "$ref": "common.schema.json#/$defs/column" },
+              "direction": { "$ref": "common.schema.json#/$defs/direction" }
+            }
+          }
+        },
+        "metrics": { "type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/id" } },
+        "dimensions": { "type": "array", "maxItems": 3, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/id" } },
+        "dimensionByRole": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/id" }
+        },
+        "timeGrain": { "$ref": "common.schema.json#/$defs/grain" },
+        "filters": { "$ref": "common.schema.json#/$defs/filters" },
+        "sort": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["field", "direction"],
+            "additionalProperties": false,
+            "properties": {
+              "field": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" },
+              "direction": { "$ref": "common.schema.json#/$defs/direction" }
+            }
+          }
+        },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 5000 }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "required"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]{0,40}$" },
+          "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "type": { "enum": ["int", "decimal", "string", "enum", "lookup"] },
+          "role": { "enum": ["filter", "limit"] },
+          "filter": { "$ref": "common.schema.json#/$defs/id" },
+          "op": { "enum": ["eq", "in", "contains"] },
+          "required": { "type": "boolean" },
+          "default": { "type": ["string", "integer"] },
+          "allowedValues": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "required": ["value", "label"],
+              "additionalProperties": false,
+              "properties": {
+                "value": { "type": "string", "minLength": 1, "maxLength": 100 },
+                "label": { "$ref": "common.schema.json#/$defs/title" },
+                "synonyms": { "$ref": "common.schema.json#/$defs/words" }
+              }
+            }
+          },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "maxLength": { "type": "integer", "minimum": 1, "maximum": 200 }
+        }
+      }
+    },
+    "defaultTimeRange": { "$ref": "common.schema.json#/$defs/preset" },
+    "maxDateSpanDays": { "type": "integer", "minimum": 1, "maximum": 3660 },
+    "output": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["name", "label", "type", "pii"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "common.schema.json#/$defs/column" },
+          "label": { "$ref": "common.schema.json#/$defs/title" },
+          "type": { "$ref": "common.schema.json#/$defs/fieldType" },
+          "unit": { "$ref": "common.schema.json#/$defs/unit" },
+          "format": { "$ref": "common.schema.json#/$defs/format" },
+          "pii": { "$ref": "common.schema.json#/$defs/pii" }
+        }
+      }
+    }
+  }
+}
