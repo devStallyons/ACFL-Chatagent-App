@@ -1,6 +1,7 @@
 package com.acfl.app.dev;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 
@@ -72,5 +73,25 @@ public class DevIdentityTest {
     @Test
     public void anUnknownTenantIsAnError() {
         assertThrows(IllegalArgumentException.class, () -> DevIdentity.tenantOf("{\"tenants\":[]}", "example"));
+    }
+
+    @Test
+    public void namesEveryRoleInFull() {
+        assertEquals("Administrator", DevIdentity.roleName("ADMIN"));
+        assertEquals("Sales Head", DevIdentity.roleName("SH"));
+        assertEquals("Business Manager", DevIdentity.roleName("BM"));
+        assertEquals("Zonal Manager", DevIdentity.roleName("ZM"));
+        assertEquals("Zonal Sales Manager", DevIdentity.roleName("ZSM"));
+        assertEquals("Area Sales Manager", DevIdentity.roleName("ASM"));
+        assertEquals("Area Business Manager", DevIdentity.roleName("ABM"));
+        assertEquals("Sales Officer", DevIdentity.roleName("SO"));
+        assertEquals("Territory Sales Executive", DevIdentity.roleName("TSE"));
+        assertEquals("Distributor", DevIdentity.roleName("MDD"));
+        assertEquals("Sub-distributor", DevIdentity.roleName("SMD"));
+        assertEquals("Dealer", DevIdentity.roleName("DEALER"));
+        for (String role : DevIdentity.ROLES) {
+            assertNotEquals(role, DevIdentity.roleName(role)); // every role has a full name
+        }
+        assertEquals("OWNER", DevIdentity.roleName("OWNER")); // unknown: the code itself
     }
 }

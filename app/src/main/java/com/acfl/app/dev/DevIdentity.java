@@ -19,6 +19,23 @@ public final class DevIdentity {
     /** The portal roles the agent knows (E03 §5.1). */
     public static final List<String> ROLES = List.of("ADMIN", "SH", "BM", "ZM", "ZSM", "ASM", "ABM", "SO", "TSE", "MDD", "SMD", "DEALER");
     private static final Set<String> ROLE_SET = Set.copyOf(ROLES);
+    /**
+     * Full names, from the client's briefing (2 Nov 2026) and the handover glossary. SH is not in the briefing; the
+     * glossary reads it as "State Head" or "Sales Head" (unconfirmed). MDD is the area distributor under the SPD.
+     */
+    private static final Map<String, String> ROLE_NAMES = Map.ofEntries(
+            Map.entry("ADMIN", "Administrator"),
+            Map.entry("SH", "Sales Head"),
+            Map.entry("BM", "Business Manager"),
+            Map.entry("ZM", "Zonal Manager"),
+            Map.entry("ZSM", "Zonal Sales Manager"),
+            Map.entry("ASM", "Area Sales Manager"),
+            Map.entry("ABM", "Area Business Manager"),
+            Map.entry("SO", "Sales Officer"),
+            Map.entry("TSE", "Territory Sales Executive"),
+            Map.entry("MDD", "Distributor"),
+            Map.entry("SMD", "Sub-distributor"),
+            Map.entry("DEALER", "Dealer"));
     private static final Pattern USER_CODE = Pattern.compile("[A-Za-z0-9._:/-]{1,64}");
 
     /** A company of the relay and the users preset for it. */
@@ -63,6 +80,11 @@ public final class DevIdentity {
 
     public String label() {
         return label;
+    }
+
+    /** The role's full name, e.g. "Sales Officer" for SO; an unknown role as it is. */
+    public static String roleName(String role) {
+        return ROLE_NAMES.getOrDefault(role, role);
     }
 
     /** The relay's identity headers. The relay takes the client type only (android, ios, web). */

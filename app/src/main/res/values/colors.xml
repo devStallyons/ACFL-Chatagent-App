@@ -11,4 +11,6 @@
     <color name="acfl_muted">#6B6B76</color>
     <!-- Indigo for text links: darker on light pages, lighter on dark ones so it stays readable. -->
     <color name="acfl_link">#4F46E5</color>
+    <color name="acfl_brand_soft">#EEF0FF</color>
+    <color name="acfl_handle">#D4D4DB</color>
 </resources>

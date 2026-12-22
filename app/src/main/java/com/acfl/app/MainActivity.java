@@ -2,6 +2,7 @@ package com.acfl.app;
 
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.TextView;
 
@@ -84,13 +85,17 @@ public class MainActivity extends AppCompatActivity {
         TextView name = findViewById(R.id.home_identity_name);
         TextView detail = findViewById(R.id.home_identity_detail);
         TextView change = findViewById(R.id.home_identity_change);
+        TextView badge = findViewById(R.id.home_identity_badge);
         if (identity == null) {
+            badge.setText("?");
             name.setText(R.string.home_no_user);
             detail.setText(R.string.home_no_user_hint);
             change.setText(R.string.home_choose);
         } else {
-            name.setText(identity.describe());
-            detail.setText(identity.tenantName());
+            badge.setText(identity.role());
+            badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, identity.role().length() > 4 ? 10 : 13);
+            name.setText(DevIdentity.roleName(identity.role()));
+            detail.setText(identity.tenantName().isEmpty() ? identity.userCode() : identity.userCode() + " · " + identity.tenantName());
             change.setText(R.string.home_change);
         }
     }

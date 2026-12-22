@@ -17,6 +17,18 @@
         <item name="buttonBarButtonStyle">@style/Widget.AcflApp.DialogButton</item>
     </style>
 
+    <!-- The user picker's bottom sheets (dev builds). -->
+    <style name="ThemeOverlay.AcflApp.Sheet" parent="Theme.AppCompat.DayNight.Dialog">
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+        <item name="colorAccent">@color/acfl_link</item>
+        <item name="colorControlActivated">@color/acfl_link</item>
+        <item name="android:textColorPrimary">@color/acfl_text</item>
+        <item name="android:textColorSecondary">@color/acfl_muted</item>
+    </style>
+
     <style name="Widget.AcflApp.DialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
         <item name="android:textAllCaps">false</item>
         <item name="android:fontFamily">sans-serif-medium</item>

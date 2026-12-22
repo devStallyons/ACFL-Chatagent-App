@@ -131,9 +131,24 @@
             android:visibility="gone"
             tools:visibility="visible">
 
+            <TextView
+                android:id="@+id/home_identity_badge"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/home_badge"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textColor="@color/acfl_link"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="SH" />
+
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -154,7 +169,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:textColor="@color/acfl_text"
                     android:textSize="16sp"
-                    tools:text="SH · SH-1" />
+                    tools:text="Sales Head" />
 
                 <TextView
                     android:id="@+id/home_identity_detail"
@@ -163,7 +178,7 @@
                     android:layout_marginTop="2dp"
                     android:textColor="@color/acfl_muted"
                     android:textSize="13sp"
-                    tools:text="Example company" />
+                    tools:text="SH-1 · Example company" />
             </LinearLayout>
 
             <TextView

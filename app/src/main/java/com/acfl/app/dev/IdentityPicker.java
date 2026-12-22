@@ -5,13 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
-import android.widget.ArrayAdapter;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.Spinner;
 import android.widget.Toast;
-import androidx.appcompat.app.AlertDialog;
 import com.colorfly.chat.ColorflyChat;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -19,7 +13,6 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -63,7 +56,7 @@ public final class IdentityPicker {
         applied = identity;
         String base = (server.endsWith("/") ? server.substring(0, server.length() - 1) : server) + "/relay";
         ColorflyChat.init(context.getApplicationContext(), new ColorflyChat.Config(base, identity::headers)
-                .subtitle(identity.describe() + " · " + identity.tenantName()));
+                .subtitle(DevIdentity.roleName(identity.role()) + " · " + identity.userCode()));
     }
 
     /** Loads the company's preset users, then asks. */
@@ -97,72 +90,13 @@ public final class IdentityPicker {
         if (last != null && !last.tenantKey().equals(tenant.key())) {
             last = null; // chosen for another company
         }
-        List<String> items = new ArrayList<>();
-        List<DevIdentity> choices = new ArrayList<>();
-        if (last != null) {
-            items.add("Continue as " + last.describe());
-            choices.add(last);
-        }
         List<DevIdentity> presets = DevIdentity.parseList(tenant.key(), tenant.name(), localUsers);
         if (presets.isEmpty()) {
             presets = tenant.identities();
         }
-        for (DevIdentity identity : presets) {
-            if (identity.equals(last)) {
-                continue; // already offered as "Continue as"
-            }
-            items.add("Chat as " + identity.describe());
-            choices.add(identity);
-        }
-        items.add("Another user (any role)…");
         DevIdentity previous = last;
-        new AlertDialog.Builder(activity)
-                .setTitle("Chat as · " + tenant.name())
-                .setItems(items.toArray(new String[0]), (dialog, which) -> {
-                    if (which < choices.size()) {
-                        open(choices.get(which));
-                    } else {
-                        askAnother(tenant, previous);
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
-    }
-
-    private void askAnother(DevIdentity.Tenant tenant, DevIdentity previous) {
-        int padding = Math.round(20 * activity.getResources().getDisplayMetrics().density);
-        LinearLayout form = new LinearLayout(activity);
-        form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(padding, padding / 2, padding, 0);
-
-        Spinner role = new Spinner(activity);
-        ArrayAdapter<String> roles = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_dropdown_item, DevIdentity.ROLES);
-        role.setAdapter(roles);
-        role.setSelection(Math.max(0, DevIdentity.ROLES.indexOf(previous == null ? "SO" : previous.role())));
-        form.addView(role);
-
-        EditText code = new EditText(activity);
-        code.setHint("USER_CODE (DealerCode for DEALER)");
-        code.setSingleLine(true);
-        code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        if (previous != null) {
-            code.setText(previous.userCode());
-        }
-        form.addView(code);
-
-        new AlertDialog.Builder(activity)
-                .setTitle("Chat as · " + tenant.name())
-                .setView(form)
-                .setPositiveButton("Chat", (dialog, which) -> {
-                    try {
-                        open(new DevIdentity(tenant.key(), tenant.name(), code.getText().toString().trim(),
-                                (String) role.getSelectedItem(), null));
-                    } catch (IllegalArgumentException e) {
-                        Toast.makeText(activity, e.getMessage(), Toast.LENGTH_LONG).show();
-                    }
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        IdentitySheet sheet = new IdentitySheet(activity);
+        sheet.showUsers(tenant, last, presets, this::open, () -> sheet.showAnother(tenant, previous, this::open));
     }
 
     private void open(DevIdentity identity) {
