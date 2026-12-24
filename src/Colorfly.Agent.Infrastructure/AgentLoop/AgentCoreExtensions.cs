@@ -5,10 +5,12 @@ using Colorfly.Agent.Core.Audit;
 using Colorfly.Agent.Core.Catalogues;
 using Colorfly.Agent.Core.Conversations;
 using Colorfly.Agent.Core.Hosting;
+using Colorfly.Agent.Core.Language;
 using Colorfly.Agent.Core.Llm;
 using Colorfly.Agent.Core.Results;
 using Colorfly.Agent.Core.Runs;
 using Colorfly.Agent.Core.Tools;
+using Colorfly.Agent.Infrastructure.Cost;
 using Colorfly.Agent.Infrastructure.Llm;
 using Colorfly.Agent.Infrastructure.Tenancy;
 using Microsoft.Extensions.AI;
@@ -53,6 +55,9 @@ public static class AgentCoreExtensions
             sp.GetServices<IToolBackend>(),
             sp.GetRequiredService<IOptions<LlmOptions>>(),
             sp.GetRequiredService<ILogger<AgentCoreStartup>>()));
+        services.AddSingleton(sp => new ModelSwitch(
+            sp.GetRequiredService<IOptions<LlmOptions>>().Value,
+            environment.IsDevelopment() ? PricedModels(sp) : []));
         if (apiKey is null)
         {
             return services;
@@ -94,7 +99,8 @@ public static class AgentCoreExtensions
             sp.GetRequiredService<IAgentDataSource>(),
             sp.GetRequiredService<OutputGuard>(),
             sp.GetRequiredService<IAuditLog>(),
-            sp.GetRequiredService<IOptions<LlmOptions>>().Value));
+            sp.GetRequiredService<IOptions<LlmOptions>>().Value,
+            sp.GetRequiredService<ModelSwitch>()));
         services.AddSingleton<IAgentRunner>(sp => new AgentRunner(
             new(
                 sp.GetRequiredService<IChatClient>(),
@@ -116,9 +122,22 @@ public static class AgentCoreExtensions
                 DataDates = sp.GetService<IDataDatesPrefetch>(),
                 Pii = sp.GetRequiredService<Core.Privacy.IPiiTokenizer>(),
                 PendingExports = sp.GetService<Core.Exports.IPendingExports>(),
+                Models = sp.GetRequiredService<ModelSwitch>(),
             },
             sp.GetRequiredService<ILogger<AgentRunner>>()));
         return services;
+    }
+
+    /// <summary>
+    /// What the model switch of Development offers: the product model and the models for development that have a price
+    /// today, so that no call looks free and every budget holds.
+    /// </summary>
+    private static string[] PricedModels(IServiceProvider sp)
+    {
+        var today = IndiaTime.DateOf(sp.GetRequiredService<TimeProvider>().GetUtcNow());
+        var prices = sp.GetRequiredService<IOptions<CostOptions>>().Value.Prices;
+        return [.. ((IEnumerable<string>)[ModelId.Required, .. ModelId.ForDevelopment])
+            .Where(model => prices.Any(price => price.ModelId == model && price.EffectiveFrom <= today))];
     }
 
     /// <summary>The place for a second route: an adapter that takes and gives the same messages (DR-0065).</summary>

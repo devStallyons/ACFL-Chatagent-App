@@ -37,6 +37,9 @@ internal sealed partial class RunLoop(
     private static readonly TimeSpan DeadlineMargin = TimeSpan.FromSeconds(5);
 
     private readonly AgentData data = run.PinData(services.Files.Current);
+
+    /// <summary>Taken once: a switch during the run does not change the model of its calls and records.</summary>
+    private readonly string model = services.Models?.Current ?? services.Llm.ModelInUse;
     private readonly DateOnly today = IndiaTime.DateOf(run.AsOf ?? services.Time.GetUtcNow());
 
     /// <summary>What was said before; its numbers may be repeated without data.</summary>
@@ -163,7 +166,7 @@ internal sealed partial class RunLoop(
             ["tools"] = toolLog.Select(call => new { name = call.Name, outcome = call.Outcome }).ToList(),
             ["inputTokens"] = inputTokens,
             ["outputTokens"] = outputTokens,
-            ["model"] = services.Llm.ModelInUse,
+            ["model"] = model,
             ["promptVersion"] = data.PromptVersion,
             ["toolManifestVersion"] = data.ToolManifestVersion,
             ["catalogueVersion"] = data.CatalogueVersion,
@@ -277,7 +280,10 @@ internal sealed partial class RunLoop(
             correctsNow ? LlmPurpose.Regenerate : LlmPurpose.Loop,
             modelCalls,
             correctsNow ? effort.Regenerate : sqlUsed ? effort.AfterSql : effort.Loop,
-            prompt.PrefixHash);
+            prompt.PrefixHash)
+        {
+            Model = model,
+        };
 
         // The breakpoint behind the newest block moves on; those in the prefix and the history stay.
         if (lastCached is not null)

@@ -120,7 +120,7 @@ internal sealed class ClaudeChatClient : IChatClient
 
         var request = new MessageCreateParams
         {
-            Model = settings.ModelInUse,
+            Model = call.Model ?? settings.ModelInUse,
             MaxTokens = Math.Min(chat.MaxOutputTokens ?? settings.MaxTokens, settings.MaxTokens),
             System = new MessageCreateParamsSystem(system),
             Messages = [.. all.Where(message => message.Role != ChatRole.System).Select(MessageOf)],

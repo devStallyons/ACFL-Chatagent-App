@@ -14,6 +14,9 @@ namespace Colorfly.Agent.Catalogue.Running;
 /// that text: it said 09-Sep-2026 while the data ran to 15-Dec-2026 (RKA_DB live, 2026-12-21), so the agent called
 /// loaded months "not loaded". The check reads the days the way the queries read them, once per tenant every 30 minutes,
 /// and a later day than that of the view wins. A date column is never checked: its MAX() is right.
+/// Until a check has finished, the day of a checked dataset is unknown rather than that of the view: on a slow remote
+/// database the first check took longer than a run waits, and the answers called loaded months "not loaded" (RKA_DB live,
+/// 2026-12-24). Later runs take the days of the last finished check while the next one runs or after it fails.
 /// </summary>
 internal sealed partial class DataDayCheck(ITenantQueryExecutor executor, ICatalogue catalogue, TimeProvider time, ILogger<DataDayCheck> logger)
 {
@@ -45,46 +48,58 @@ internal sealed partial class DataDayCheck(ITenantQueryExecutor executor, ICatal
             return dates;
         }
 
-        Task<Dictionary<string, DateOnly>> found;
+        Check? check;
         var now = time.GetUtcNow();
         lock (checks)
         {
             var key = $"{run.Caller.Tenant.TenantId:N}/{run.Caller.Tenant.RegistryGeneration}";
-            checks.TryGetValue(key, out var check);
-            if (check is null || now - check.StartedAt >= (check.Days.IsFaulted ? RetryAfter : CheckAge))
+            if (!checks.TryGetValue(key, out check) || now - check.StartedAt >= (check.Days.IsFaulted ? RetryAfter : CheckAge))
             {
                 // The view can stay on its wrong day for months: a new check only reads the days after those found before.
-                var before = check?.Days is { IsCompletedSuccessfully: true } done ? done.Result : [];
-                check = new(now, Task.Run(() => CheckAsync(run, sources, dates, before), CancellationToken.None));
+                var earlier = check?.Days is { IsCompletedSuccessfully: true } done ? done.Result : check?.Earlier;
+                var tenant = run.Caller.Tenant.Identifier;
+                check = new(now, Task.Run(() => CheckAsync(run, sources, dates, earlier ?? []), CancellationToken.None), earlier);
+                _ = check.Days.ContinueWith(
+                    failed => LogFailed(failed.Exception!.GetBaseException(), tenant),
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default);
                 checks[key] = check;
             }
-
-            found = check.Days;
         }
 
+        Dictionary<string, DateOnly>? days;
         try
         {
-            var days = await found.WaitAsync(RunWait, time, ct);
-            var merged = new Dictionary<string, DateOnly?>(dates, StringComparer.Ordinal);
-            foreach (var (dataset, day) in days)
+            days = await check.Days.WaitAsync(RunWait, time, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            days = check.Earlier; // the check goes on, or is tried again, for the next run; a failure is logged once
+        }
+
+        var merged = new Dictionary<string, DateOnly?>(dates, StringComparer.Ordinal);
+        if (days is null)
+        {
+            // MAX() of text dates can be months off. A missing dataset is an unknown day: the answer says it cannot tell how
+            // new the data is. A null day would mean "never loaded", and the answer would call the period "not loaded".
+            foreach (var measure in sources.SelectMany(source => source.Measures))
             {
-                if (merged.GetValueOrDefault(dataset) is { } before && day > before)
-                {
-                    merged[dataset] = day;
-                }
+                merged.Remove(measure.Dataset);
             }
 
             return merged;
         }
-        catch (TimeoutException)
+
+        foreach (var (dataset, day) in days)
         {
-            return dates; // the check goes on for the next run
+            if (merged.GetValueOrDefault(dataset) is { } before && day > before)
+            {
+                merged[dataset] = day;
+            }
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            LogFailed(ex, run.Caller.Tenant.Identifier);
-            return dates;
-        }
+
+        return merged;
     }
 
     /// <summary>Per view and date column: the datasets with a day in the view, each with a column that it adds up.</summary>
@@ -167,7 +182,8 @@ internal sealed partial class DataDayCheck(ITenantQueryExecutor executor, ICatal
 
     private static QueryParameter Day(string name, DateOnly day) => new(name, SqlDbType.Date, day.ToDateTime(TimeOnly.MinValue));
 
-    private sealed record Check(DateTimeOffset StartedAt, Task<Dictionary<string, DateOnly>> Days);
+    /// <param name="Earlier">The days of the last check that finished before this one, if any.</param>
+    private sealed record Check(DateTimeOffset StartedAt, Task<Dictionary<string, DateOnly>> Days, Dictionary<string, DateOnly>? Earlier);
 
     private sealed record Source(string View, string Column, IReadOnlyList<Measure> Measures);
 
@@ -176,6 +192,6 @@ internal sealed partial class DataDayCheck(ITenantQueryExecutor executor, ICatal
     [LoggerMessage(EventId = 6224, EventName = "catalogue.data_days_checked", Level = LogLevel.Information, Message = "The newest days of tenant {Tenant} in its views: {Days}.")]
     private partial void LogChecked(string tenant, IReadOnlyDictionary<string, DateOnly> days);
 
-    [LoggerMessage(EventId = 6225, EventName = "catalogue.data_days_check_failed", Level = LogLevel.Warning, Message = "The newest days of tenant {Tenant} could not be checked; the days of ai.data_freshness are used.")]
+    [LoggerMessage(EventId = 6225, EventName = "catalogue.data_days_check_failed", Level = LogLevel.Warning, Message = "The newest days of tenant {Tenant} could not be checked; the days of the last check are used, or none.")]
     private partial void LogFailed(Exception exception, string tenant);
 }

@@ -717,7 +717,8 @@ describe("voice input", () => {
 
     const button = screen.getByRole("button", { name: "Start voice input" });
     expect(button).toBeDisabled();
-    expect(button).toHaveAttribute("title", `The browser allows the microphone only on https or localhost. To speak here, add ${location.origin} in chrome://flags/#unsafely-treat-insecure-origin-as-secure.`);
+    const https = `https://${location.host}${location.pathname}`;
+    expect(button).toHaveAttribute("title", `The browser allows the microphone only on https or localhost. To speak here, open ${https}`);
   });
 
   it("stops by itself before the 30 second limit of the agent", async () => {

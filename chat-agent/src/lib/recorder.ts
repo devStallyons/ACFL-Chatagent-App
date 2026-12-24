@@ -14,7 +14,8 @@ const formats = [
 /** Why the microphone cannot be used here, or null when it can. */
 export function microphoneUnavailable(): string | null {
   if (!globalThis.isSecureContext) {
-    return `The browser allows the microphone only on https or localhost. To speak here, add ${location.origin} in chrome://flags/#unsafely-treat-insecure-origin-as-secure.`;
+    // The dev server serves https (compose mounts a certificate, src/dev/tls.ts), so the same address over https works.
+    return `The browser allows the microphone only on https or localhost. To speak here, open https://${location.host}${location.pathname}`;
   }
   if (typeof globalThis.MediaRecorder !== "function" || !navigator.mediaDevices?.getUserMedia) {
     return "This browser cannot record audio.";

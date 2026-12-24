@@ -41,6 +41,9 @@ public sealed record LoopServices(
 
     /// <summary>Waits for the files of background exports before the run ends (E09 UC-EXP-02); null: no such files.</summary>
     public Exports.IPendingExports? PendingExports { get; init; }
+
+    /// <summary>The model a run takes when it starts; null: <see cref="LlmOptions.ModelInUse"/>.</summary>
+    public ModelSwitch? Models { get; init; }
 }
 
 /// <summary>

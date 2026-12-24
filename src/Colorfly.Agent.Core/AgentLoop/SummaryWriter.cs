@@ -10,7 +10,9 @@ using Microsoft.Extensions.AI;
 namespace Colorfly.Agent.Core.AgentLoop;
 
 /// <summary>Writes the rolling summary of a thread with the model (E04 §3.3).</summary>
-public sealed class SummaryWriter(IChatClient model, IAgentDataSource files, OutputGuard guard, IAuditLog audit, LlmOptions options) : ISummaryWriter
+/// <param name="models">The model of the moment; null: <see cref="LlmOptions.ModelInUse"/>.</param>
+public sealed class SummaryWriter(
+    IChatClient model, IAgentDataSource files, OutputGuard guard, IAuditLog audit, LlmOptions options, ModelSwitch? models = null) : ISummaryWriter
 {
     /// <summary>
     /// The estimate counts about two tokens per English word, and the model writes up to a fifth more words than it is asked
@@ -28,7 +30,10 @@ public sealed class SummaryWriter(IChatClient model, IAgentDataSource files, Out
         var words = (int)(request.MaxTokens * WordsPerToken);
         var system = TextTemplates.FillText(data.SummaryPrompt, ("max_words", words.ToString(CultureInfo.InvariantCulture)));
         var call = new LlmCall(
-            request.Run, LlmPurpose.Summary, Seq: 0, options.Effort.Summary, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(system))));
+            request.Run, LlmPurpose.Summary, Seq: 0, options.Effort.Summary, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(system))))
+        {
+            Model = models?.Current,
+        };
         var chat = new ChatOptions { MaxOutputTokens = options.MaxTokens };
         call.AttachTo(chat);
 

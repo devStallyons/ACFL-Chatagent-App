@@ -63,6 +63,7 @@ app.UseHealthTraceSampling();
 app.UseStrictTransport();
 app.MapAgentHealth();
 app.MapAgentVersion();
+app.MapModelSwitch();
 app.MapChatApi();
 app.MapAdminApi();
 

@@ -29,6 +29,9 @@ public sealed record LlmCall(RunContext Run, LlmPurpose Purpose, int Seq, string
     private const string CacheKey = "colorfly.cache";
     private const string ErrorKey = "colorfly.is_error";
 
+    /// <summary>The model of the run (<see cref="ModelSwitch"/>); null for <see cref="LlmOptions.ModelInUse"/>.</summary>
+    public string? Model { get; init; }
+
     /// <summary>Time from sending the last attempt to its first event.</summary>
     public TimeSpan? FirstEvent { get; set; }
 

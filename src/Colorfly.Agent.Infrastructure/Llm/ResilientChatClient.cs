@@ -64,7 +64,7 @@ internal sealed partial class ResilientChatClient(
         {
             EndSpan(span, call, state);
             await RecordAsync(
-                new(call, settings.Route, settings.ModelInUse, state.Attempts, state.Error, startedAt, time.GetElapsedTime(start)), cancellationToken);
+                new(call, settings.Route, call.Model ?? settings.ModelInUse, state.Attempts, state.Error, startedAt, time.GetElapsedTime(start)), cancellationToken);
         }
     }
 
@@ -163,7 +163,7 @@ internal sealed partial class ResilientChatClient(
         span?.SetTag("colorfly.tenant_id", call.Run.Caller.TenantId);
         span?.SetTag("gen_ai.operation.name", "chat");
         span?.SetTag("gen_ai.system", "anthropic");
-        span?.SetTag("gen_ai.request.model", settings.ModelInUse);
+        span?.SetTag("gen_ai.request.model", call.Model ?? settings.ModelInUse);
         span?.SetTag("gen_ai.request.max_tokens", settings.MaxTokens);
         span?.SetTag("colorfly.llm.purpose", call.Purpose.ToString());
         span?.SetTag("colorfly.llm.effort", call.Effort);

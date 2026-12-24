@@ -73,6 +73,14 @@ start() {
     echo "run-agent: started with $model, log in $log"
 }
 
+# Another model, without a new build: the running service switches without a restart, which would throw away what it has
+# read, such as the checked days of the data (Development only, POST /development/model on the admin listener). The same
+# model asks for a restart.
+switch_model() {
+    curl -fs -m 5 -o /dev/null -X POST -H 'Content-Type: application/json' \
+        -d "{\"model\":\"$1\"}" http://localhost:8081/development/model
+}
+
 # The service finishes its runs first, for at most 25 s.
 stop() {
     [[ -n "$pid" ]] || return 0
@@ -101,8 +109,15 @@ for ((tick = 0; ; tick++)); do
         seen="$line"
         read -r id wanted _ <<<"$line"
         if [[ "$id" =~ ^[0-9a-f-]{36}$ ]] && is_model "$wanted"; then
-            stop
             request="$id"
+            if [[ "$wanted" != "$model" && ! -d "$app.new" && "$phase" == running ]] && switch_model "$wanted"; then
+                model="$wanted"
+                printf '%s\n' "$model" >"$control/model"
+                report
+                echo "run-agent: switched to $model without a restart"
+                continue
+            fi
+            stop
             model="$wanted"
             printf '%s\n' "$model" >"$control/model"
             start

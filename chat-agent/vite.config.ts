@@ -3,6 +3,7 @@ import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { questionBankMiddleware, relaySessionCheck } from "./src/dev/question-bank";
 import { keepsPath, stripIdentityHeaders } from "./src/dev/relay-proxy";
+import { devServerTls } from "./src/dev/tls";
 
 const relayUrl = process.env.RELAY_URL ?? "http://testclient-relay:8080";
 
@@ -24,6 +25,8 @@ export default defineConfig({
     host: true,
     port: 5173,
     strictPort: true,
+    // https when compose mounts a certificate: the microphone needs a secure context on a network address (src/dev/tls.ts).
+    https: devServerTls(process.env.CHAT_AGENT_TLS_DIR),
     // Files changed on a Windows host do not raise events inside a Linux container: poll there instead.
     watch: process.env.CHAT_AGENT_POLL === "1" ? { usePolling: true, interval: 300 } : undefined,
     // Sign-in and agent calls go to testclient-relay (dev only), which holds the tenant secrets. Same origin, so its

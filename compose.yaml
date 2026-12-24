@@ -26,6 +26,16 @@ x-agent-env: &agent-env
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   # Optional: a cheaper model for development. Empty means claude-opus-5-5, the model of the product.
   Agent__Llm__DevelopmentModel: ${COLORFLY_DEV_MODEL:-}
+  # Speech-to-text of the mic. Empty means the fake service (same sentence for every clip, nothing leaves the PC).
+  # openaicompatible: the local Whisper service below (profile whisper); recordings stay on this PC.
+  # sarvam with SARVAM_API_KEY: each recording goes to Sarvam (api.sarvam.ai).
+  Colorfly__Voice__Provider: ${COLORFLY_VOICE_PROVIDER:-}
+  Colorfly__Voice__Sarvam__ApiKey: ${SARVAM_API_KEY:-}
+  Colorfly__Voice__OpenAiCompatible__BaseUrl: http://whisper:8000
+  Colorfly__Voice__OpenAiCompatible__Model: ${COLORFLY_WHISPER_MODEL:-Systran/faster-whisper-small}
+  # How long the agent waits for a transcript: all attempts together, and one attempt (spec: 10 and 8 seconds).
+  Colorfly__Voice__TimeoutSeconds: ${COLORFLY_VOICE_TIMEOUT_SECONDS:-10}
+  Colorfly__Voice__AttemptTimeoutSeconds: ${COLORFLY_VOICE_ATTEMPT_TIMEOUT_SECONDS:-8}
   ConnectionStrings__AgentDb: "Server=sqlserver,1433;Database=colorfly_agent;User ID=colorfly_app;Password=${COLORFLY_DEV_SQL_APP_PASSWORD:?Set COLORFLY_DEV_SQL_APP_PASSWORD in .env};Encrypt=Strict;TrustServerCertificate=false"
   ConnectionStrings__AgentDbMigrator: "Server=sqlserver,1433;Database=colorfly_agent;User ID=colorfly_migrator;Password=${COLORFLY_DEV_SQL_MIGRATOR_PASSWORD:?Set COLORFLY_DEV_SQL_MIGRATOR_PASSWORD in .env};Encrypt=Strict;TrustServerCertificate=false"
   ConnectionStrings__FakeTenantAReader: "Server=sqlserver,1433;Database=colorfly_fake_a;User ID=ai_reader_fake_a;Password=${COLORFLY_DEV_SQL_TENANT_PASSWORD:?Set COLORFLY_DEV_SQL_TENANT_PASSWORD in .env};Encrypt=Strict;TrustServerCertificate=false"
@@ -206,9 +216,27 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
 
-  # Chat agent web UI (chat-agent/), Vite dev server with hot reload: http://localhost:5173
-  # Sign-in goes through testclient-relay (/relay); the chat is still static. Start both with:
+  # One-shot: the chat-agent dev server's HTTPS certificate (scripts/dev/chat-agent-cert.sh), signed by the dev CA,
+  # for localhost, 127.0.0.1 and CHAT_AGENT_BIND. Issued again by itself when CHAT_AGENT_BIND changes.
+  chat-agent-cert:
+    profiles: [chat-agent]
+    build: *dev-build
+    user: "0"
+    network_mode: none
+    command: ["bash", "/opt/colorfly/chat-agent-cert.sh", "/secrets", "${CHAT_AGENT_BIND:-127.0.0.1}"]
+    volumes:
+      - ./scripts/dev/chat-agent-cert.sh:/opt/colorfly/chat-agent-cert.sh:ro
+      - ./.secrets/ca:/secrets/ca:ro
+      - ./.secrets/ca-key:/secrets/ca-key:ro
+      - ./.secrets/chat-agent:/secrets/chat-agent
+    restart: "no"
+
+  # Chat agent web UI (chat-agent/), Vite dev server with hot reload: https://localhost:5173
+  # Sign-in goes through testclient-relay (/relay). Start both with:
   #   docker compose --profile dev --profile chat-agent up -d testclient-relay chat-agent
+  # Served over https because browsers allow the microphone only in a secure context, and on a network address
+  # (CHAT_AGENT_BIND) that means https. A browser that does not trust the dev CA (.secrets/ca/dev-ca.crt) warns once;
+  # after "Proceed" the microphone works. Trusting the CA removes the warning.
   chat-agent:
     profiles: [chat-agent]
     image: node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
@@ -217,6 +245,7 @@ services:
     environment:
       CHAT_AGENT_POLL: "1" # changes made on a Windows host raise no file events in the container
       RELAY_URL: http://testclient-relay:8080 # sign-in and agent calls; start it with --profile dev
+      CHAT_AGENT_TLS_DIR: /run/chat-agent-tls # tls.crt and tls.key from chat-agent-cert
       # Optional question bank for the Questions panel. It holds client questions, so it lives in .local (ignored by
       # git and Docker); the dev server gives it to signed-in users only. Without the file the panel is not shown.
       CHAT_AGENT_QUESTION_BANK: /question-bank/question-bank.json
@@ -225,13 +254,58 @@ services:
       # PC's network address (not 0.0.0.0: the relay's AllowedHosts needs the address the browser uses) and
       # allow TCP 5173 in the firewall for Private networks.
       - "${CHAT_AGENT_BIND:-127.0.0.1}:5173:5173"
-      # Always also on this PC as http://localhost:5174: browsers allow the microphone on localhost, never on a
-      # plain-http network address. A second port, so it never clashes with the line above.
+      # Always also on this PC as https://localhost:5174, so it never clashes with the line above.
       - "127.0.0.1:${CHAT_AGENT_LOCAL_PORT:-5174}:5173"
     volumes:
       - ./chat-agent:/app
       - chat-agent-node-modules:/app/node_modules
       - ./.local/question-bank:/question-bank:ro
+      - ./.secrets/chat-agent:/run/chat-agent-tls:ro
+    depends_on:
+      chat-agent-cert:
+        condition: service_completed_successfully
+
+  # Local speech-to-text for the mic in development: Speaches v0.8.2 (Whisper with the OpenAI transcription API) on the
+  # CPU. Recordings stay on this PC; no host port, only the agent calls it. At every start it downloads the model from
+  # Hugging Face into the volume whisper-models if it is not there yet (once, about 0.5 GB), then loads it, so the first
+  # clip is not slow. Use it with COLORFLY_VOICE_PROVIDER=openaicompatible:
+  #   docker compose --profile whisper up -d whisper && docker compose up -d dev
+  # On this PC's CPU a clip takes 4-6 s, close to the agent's 8 s per attempt: give it more time with
+  # COLORFLY_VOICE_TIMEOUT_SECONDS=30 and COLORFLY_VOICE_ATTEMPT_TIMEOUT_SECONDS=25.
+  whisper:
+    profiles: [whisper]
+    image: ghcr.io/speaches-ai/speaches:latest-cpu@sha256:21e3df06d842fb7802ab470dd77c25f0e8c0d22950e8d8c6ae886e851af53ef8
+    init: true
+    command:
+      - sh
+      - -c
+      - |
+        uvicorn --factory speaches.main:create_app & pid=$$!
+        trap 'kill $$pid' TERM INT
+        until curl -sf http://127.0.0.1:8000/health >/dev/null; do
+          kill -0 $$pid 2>/dev/null || exit 1
+          sleep 1
+        done
+        curl -sf -X POST "http://127.0.0.1:8000/v1/models/$$WHISPER_MODEL" >/dev/null &&
+          curl -s -X POST "http://127.0.0.1:8000/api/ps/$$WHISPER_MODEL" >/dev/null ||
+          echo "whisper: could not download or load $$WHISPER_MODEL" >&2
+        wait $$pid
+    environment:
+      WHISPER_MODEL: ${COLORFLY_WHISPER_MODEL:-Systran/faster-whisper-small}
+      WHISPER__TTL: "-1" # keep the model loaded: loading it again costs seconds the agent does not wait
+      WHISPER__COMPUTE_TYPE: int8
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    volumes:
+      - whisper-models:/home/ubuntu/.cache/huggingface/hub
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8000/api/ps | grep -qF \"$$WHISPER_MODEL\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 10m
+      start_interval: 5s
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
 
   # One-shot: an empty tenants file until the dev tenants are seeded. Without it
   # Docker would create a folder named dev-tenants.json for the mount above.
@@ -263,3 +337,4 @@ volumes:
   dpkeys:
   files:
   chat-agent-node-modules:
+  whisper-models:

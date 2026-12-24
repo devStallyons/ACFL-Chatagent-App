@@ -81,7 +81,7 @@ Main ideas:
 | `docker/sqlserver/init/` | Local SQL Server setup: agent database, logins, two test databases with made-up data |
 | `scripts/dev/` | Local helper scripts (secrets, start, tenant registration) |
 | `testclient/` | Web test chat (port 8300) and the relay it uses. Development and staging only |
-| `chat-agent/` | Second test chat page with portal sign-in (port 5174). Development only |
+| `chat-agent/` | Second test chat page with portal sign-in (https, port 5174). Development only |
 | `compose.yaml` | The local stack |
 
 ## First start on a local computer
@@ -180,7 +180,9 @@ printf '%s' 'the-password' | docker compose exec -T dev dotnet run --project src
   ```sh
   docker compose --profile dev --profile chat-agent up -d testclient-relay chat-agent
   ```
-  then open http://localhost:5174.
+  then open https://localhost:5174. It is served over https, because browsers allow the microphone only on a secure
+  page. The certificate comes from the development CA (`.secrets/ca/dev-ca.crt`); a browser that does not trust that CA
+  warns once (Advanced, then Proceed).
 - **Emails** the service sends in development: http://localhost:8025 (Mailpit).
 - **Logs and traces:** http://localhost:18888.
 

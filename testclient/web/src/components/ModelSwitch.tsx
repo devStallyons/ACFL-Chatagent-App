@@ -18,7 +18,10 @@ interface Props {
   onModel: (model: string | null) => void;
 }
 
-/** Shows the model that answers. In Development it also restarts the agent, with the same or the other model. */
+/**
+ * Shows the model that answers. In Development it also switches the model, without a restart of the agent, or restarts
+ * the agent with the same model.
+ */
 export function ModelSwitch({ model, disabled, restarting, onRestarting, onModel }: Props) {
   const [control, setControl] = useState<AgentControlState | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
@@ -37,7 +40,7 @@ export function ModelSwitch({ model, disabled, restarting, onRestarting, onModel
 
   async function restart() {
     onRestarting(true);
-    setMessage({ text: "Restarting the agent.", failed: false });
+    setMessage({ text: wanted === current ? "Restarting the agent." : `Switching to ${wanted}.`, failed: false });
     try {
       const request = await restartAgent(wanted);
       await untilRunning(request);
@@ -69,7 +72,7 @@ export function ModelSwitch({ model, disabled, restarting, onRestarting, onModel
         </select>
       </label>
       <button type="button" disabled={disabled || restarting} onClick={() => void restart()}>
-        {wanted === current ? "Restart agent" : "Switch and restart"}
+        {wanted === current ? "Restart agent" : "Switch model"}
       </button>
       <span role="status" className={message?.failed ? "field-error" : "muted"}>
         {message?.text}
