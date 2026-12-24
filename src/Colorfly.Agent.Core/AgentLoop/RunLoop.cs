@@ -619,6 +619,9 @@ internal sealed partial class RunLoop(
         var feedback = new ChatMessage(
             ChatRole.User,
             $"<number_check>\nThese numbers in your answer are not supported by a tool result of this run: {string.Join("; ", wrong.Take(20))}.\n"
+            + (wrong.Any(NarrativeChecker.IsMisgrouped)
+                ? "Some of them have commas in the wrong place. Group digits the Indian way, such as 1,23,456, and put no comma in an amount below 1,000 lakh or crore, such as ₹100.66 crore.\n"
+                : "")
             + "Write the final response again. Use only figures from the tool results, or leave the figures out.\n</number_check>");
         if (corrected || !CanCallModel(TokensOf(message) + TokensOf(feedback)))
         {

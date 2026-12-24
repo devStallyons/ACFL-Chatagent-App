@@ -11,7 +11,10 @@ public static class NarrativeChecker
 {
     private const decimal MaxStatedCount = 10;
 
-    /// <summary>The numbers of the text that no result supports; empty when all are right.</summary>
+    /// <summary>
+    /// The numbers of the text that no result supports, and those with commas in the wrong place, which a reader takes
+    /// for another figure; empty when all are right.
+    /// </summary>
     /// <param name="text">The text of the model.</param>
     /// <param name="results">All figures of the results of the run.</param>
     /// <param name="spec">A count it states, such as "top 5", needs no figure.</param>
@@ -25,10 +28,11 @@ public static class NarrativeChecker
         var days = NumberTokens.DayCountsOf(text + "\n" + interpretation);
         var plain = NumberTokens.HideNames(text, results.SelectMany(numbers => numbers.NamesWithDigits));
         return [.. NumberTokens.Find(plain)
-            .Where(token => !(token.IsPlainInteger && stated.Contains(token.Value))
-                && !(token.IsPlainInteger && token.IsDays && days.Contains(token.Value))
-                && !repeated.Contains((token.Value, token.IsPercent))
-                && !results.Any(numbers => numbers.Contains(token)))
+            .Where(token => token.IsMisgrouped
+                || (!(token.IsPlainInteger && stated.Contains(token.Value))
+                    && !(token.IsPlainInteger && token.IsDays && days.Contains(token.Value))
+                    && !repeated.Contains((token.Value, token.IsPercent))
+                    && !results.Any(numbers => numbers.Contains(token))))
             .Select(token => token.Text)
             .Distinct(StringComparer.Ordinal)];
     }
@@ -44,11 +48,15 @@ public static class NarrativeChecker
         ArgumentNullException.ThrowIfNull(known);
         var mentioned = known.SelectMany(Values).ToHashSet();
         return [.. NumberTokens.Find(text)
-            .Where(token => (token.IsMoney || token.IsPercent || token.IsGrouped || token.Scale > 1 || token.Unit < 1 || token.Value >= 100)
-                && !mentioned.Contains((token.Value, token.IsPercent)))
+            .Where(token => token.IsMisgrouped
+                || ((token.IsMoney || token.IsPercent || token.IsGrouped || token.Scale > 1 || token.Unit < 1 || token.Value >= 100)
+                    && !mentioned.Contains((token.Value, token.IsPercent))))
             .Select(token => token.Text)
             .Distinct(StringComparer.Ordinal)];
     }
+
+    /// <summary>Whether a number that a check found has commas in the wrong place, such as ₹1,00.66 crore.</summary>
+    public static bool IsMisgrouped(string number) => NumberTokens.Find(number).Any(token => token.IsMisgrouped);
 
     private static HashSet<(decimal Value, bool IsPercent)> Values(string text) =>
         [.. NumberTokens.Find(text).Select(token => (token.Value, token.IsPercent))];

@@ -53,6 +53,31 @@ internal sealed partial class ExportService(
         return await RenderInlineAsync(toolCall, prepared, includeChart, ct);
     }
 
+    public async Task<ReportPreview?> PreviewAsync(ToolCall toolCall, string resultHandle, int maxRows, int maxColumns, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(toolCall);
+        var caller = toolCall.Run.Caller;
+        Core.Answers.DataAnswer? answer;
+        try
+        {
+            answer = await results.GetAnswerAsync(caller, resultHandle, ct);
+        }
+        catch (NotFoundException)
+        {
+            return null; // expired since the file was made: the email goes without a table
+        }
+
+        if (answer is null || answer.View.RowCount == 0)
+        {
+            return null;
+        }
+
+        var reader = await results.OpenReaderAsync(caller, answer.View.ResultHandle, ct);
+        return await ExportDocuments.PreviewAsync(
+            toolCall.Run, answer, reader, files.Current.TextsOf(toolCall.Language), toolCall.Language, interpretation.Value.StaleAfterDays, time.GetUtcNow(),
+            maxRows, maxColumns, ct);
+    }
+
     public async Task<ExportStart> StartAsync(ToolCall toolCall, string resultHandle, FileFormat format, bool includeChart, CancellationToken ct)
     {
         var prepared = await PrepareAsync(toolCall, resultHandle, format, forceMaskPii: false, ct);

@@ -26,6 +26,12 @@ en:
   email_link: "Download: {url} (link valid until {date})"
   email_footer: You get this because you asked for it in the Colorfly app.
   email_unsubscribe: "Stop these emails: {url}"
+  email_brand: Colorfly Reports
+  email_shown: "Showing the first {shown} of {rows} rows. The file has all of them."
+  email_more_column: 1 more column is only in the file.
+  email_more_columns: "{columns} more columns are only in the file."
+  email_link_button: Download the file
+  email_link_until: "The link works until {date}."
 hi:
   card_email: "{title} को {format} में {recipient} पर ईमेल करें?"
   card_whatsapp: "{title} को {format} में {recipient} पर WhatsApp करें?"
@@ -52,3 +58,9 @@ hi:
   email_link: "डाउनलोड: {url} (लिंक {date} तक मान्य)"
   email_footer: आपको यह इसलिए मिला क्योंकि आपने Colorfly ऐप में इसके लिए कहा था।
   email_unsubscribe: "ये ईमेल बंद करें: {url}"
+  email_brand: Colorfly रिपोर्ट
+  email_shown: "{rows} में से पहली {shown} पंक्तियाँ दिखाई गई हैं। फ़ाइल में सभी हैं।"
+  email_more_column: 1 और कॉलम केवल फ़ाइल में है।
+  email_more_columns: "{columns} और कॉलम केवल फ़ाइल में हैं।"
+  email_link_button: फ़ाइल डाउनलोड करें
+  email_link_until: "लिंक {date} तक काम करेगा।"

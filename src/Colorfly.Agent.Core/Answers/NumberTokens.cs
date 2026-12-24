@@ -20,6 +20,9 @@ internal sealed record NumberToken(
 
     /// <summary>Followed by a word for days, as in "27 दिन".</summary>
     public bool IsDays { get; init; }
+
+    /// <summary>With commas that are neither Indian (1,23,456) nor international (1,234,567) grouping, such as 1,00.66.</summary>
+    public bool IsMisgrouped { get; init; }
 }
 
 /// <summary>Finds the numbers of a text and leaves out those that are no figures: dates, years, financial years, model names.</summary>
@@ -110,6 +113,7 @@ internal static partial class NumberTokens
                 $"{match.Groups["before"].Value.ToLowerInvariant()} {digits}".Trim())
             {
                 IsDays = DayWords.Contains(word),
+                IsMisgrouped = grouped && !Groups().IsMatch(dot < 0 ? digits : digits[..dot]),
             });
         }
 
@@ -207,6 +211,10 @@ internal static partial class NumberTokens
         + @"(?=(?<behind>(?<space>[ \t-]{0,2})(?:(?<percent>%|percent(?:age)?(?!\p{L})|प्रतिशत(?![\p{L}\p{M}]))|(?<word>\p{L}[\p{L}\p{M}]*))))?",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Numbers();
+
+    // The whole part of a grouped number: 1,234 and 1,23,456 (Indian) or 1,234,567 (international).
+    [GeneratedRegex(@"^(?:\d{1,2}(?:,\d{2})*,\d{3}|\d{1,3}(?:,\d{3})+)$", RegexOptions.CultureInvariant)]
+    private static partial Regex Groups();
 
     // Memory of a phone: 4/64GB, 6 / 128 GB, 8+256GB.
     [GeneratedRegex(Start + @"\d{1,2}\s*(?:gb)?\s*[/+]\s*\d{1,4}\s*(?:gb|tb)(?![\p{L}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

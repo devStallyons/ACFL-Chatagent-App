@@ -128,14 +128,16 @@ internal sealed class DeliveryService(
         }
 
         var answer = await results.GetAnswerAsync(caller, result.Handle, ct);
+        var preview = channel == Channels.Email ? await exports.Value.PreviewAsync(toolCall, result.Handle, EmailRules.PreviewRows, EmailRules.PreviewColumns, ct) : null;
         var content = new DeliveryContent(
             file.Title,
-            Interpretation: null,
+            preview?.Interpretation,
             file.Tier,
             row.Rows,
             answer?.ShownPeriod is { } period ? PeriodText(period.From, period.To) : null,
             caller.Tenant.DisplayName,
-            Narrative: await store.NarrativeOfAsync(caller.TenantId, result.RunId, ct) is { } narrative ? SafeText.Cut(narrative, 2_000) : null);
+            Narrative: await store.NarrativeOfAsync(caller.TenantId, result.RunId, ct) is { } narrative ? SafeText.Cut(narrative, 2_000) : null,
+            preview);
         var payload = new DeliveryPayload(
             channel, contact.Id, row.Id, ExportFileName.ExtensionOf(format), mode, template?.Name, template?.Language, ReplyLanguages.TagOf(toolCall.Language),
             contact.Masked, row.Name, row.Size, file.Tier == 3, channel == Channels.Email ? email.Provider : "whatsapp", content);

@@ -5,6 +5,7 @@ using Amazon.Runtime;
 using Amazon.SimpleEmailV2;
 using Amazon.SimpleEmailV2.Model;
 using Colorfly.Agent.Core.Delivery;
+using Colorfly.Agent.Core.Exports;
 using Colorfly.Agent.Core.Language;
 using MailKit;
 using MailKit.Net.Smtp;
@@ -203,14 +204,25 @@ internal sealed class MimeBuilder(DeliveryData data, IOptions<EmailOptions> opti
     {
         var rows = content.Rows.ToString("N0", IndianEnglish);
         var link = parts.LinkUrl is null ? null : data.Text(language, "email_link", ("url", parts.LinkUrl), ("date", Date(parts.LinkExpires!.Value)));
+        var preview = content.Preview is { Rows.Count: > 0 } shown ? shown : null;
         return new()
         {
+            ["brand"] = data.Text(language, "email_brand"),
+            ["company"] = content.Company,
             ["title"] = content.Title,
             ["interpretation"] = content.Interpretation,
             ["tierLabel"] = data.Text(language, $"tier_{Math.Clamp(content.Tier, 1, 3)}"),
+            ["verified"] = content.Tier == 3 ? null : "1",
+            ["unverified"] = content.Tier == 3 ? "1" : null,
             ["rows"] = data.Text(language, "email_rows", ("rows", rows)),
             ["period"] = content.Period,
             ["narrative"] = content.Narrative,
+            ["narrativeHtml"] = content.Narrative is { Length: > 0 } narrative ? EmailTable.Lines(narrative) : null,
+            ["table"] = preview is null ? null : EmailTable.Html(preview),
+            ["tableText"] = preview is null ? null : EmailTable.Text(preview),
+            ["shownLine"] = preview is null ? null : ShownLine(preview, content.Rows, language),
+            ["linkButton"] = parts.LinkUrl is null ? null : data.Text(language, "email_link_button"),
+            ["linkUntil"] = parts.LinkUrl is null ? null : data.Text(language, "email_link_until", ("date", Date(parts.LinkExpires!.Value))),
             ["chart"] = null, // charts as PNG come with E09 in the MVP
             ["generated"] = data.Text(language, "email_generated", ("time", (now.ToOffset(India)).ToString("dd-MMM-yyyy HH:mm", CultureInfo.InvariantCulture))),
             ["attached"] = parts.Attachment is null ? null : data.Text(language, "email_attached", ("file", parts.FileName ?? "")),
@@ -222,6 +234,26 @@ internal sealed class MimeBuilder(DeliveryData data, IOptions<EmailOptions> opti
             ["unsubscribeText"] = parts.UnsubscribeUrl is null ? null : data.Text(language, "email_unsubscribe", ("url", "")).TrimEnd(' ', ':'),
             ["unsubscribeLine"] = parts.UnsubscribeUrl is null ? null : data.Text(language, "email_unsubscribe", ("url", parts.UnsubscribeUrl)),
         };
+    }
+
+    /// <summary>How many rows the body shows of how many, and the columns only the file has; null when it shows all.</summary>
+    private string? ShownLine(ReportPreview preview, long total, ReplyLanguage language)
+    {
+        var parts = new List<string>();
+        if (preview.Rows.Count < total)
+        {
+            parts.Add(data.Text(
+                language, "email_shown", ("shown", preview.Rows.Count.ToString("N0", IndianEnglish)), ("rows", total.ToString("N0", IndianEnglish))));
+        }
+
+        if (preview.HiddenColumns > 0)
+        {
+            parts.Add(preview.HiddenColumns == 1
+                ? data.Text(language, "email_more_column")
+                : data.Text(language, "email_more_columns", ("columns", preview.HiddenColumns.ToString("N0", IndianEnglish))));
+        }
+
+        return parts.Count == 0 ? null : string.Join(" ", parts);
     }
 
     public static string Date(DateTimeOffset time) => time.ToOffset(India).ToString("dd-MMM-yyyy", CultureInfo.InvariantCulture);

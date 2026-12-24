@@ -1,13 +1,21 @@
+{{brand}}{{#company}} - {{company}}{{/company}}
+
 {{title}}
-{{#interpretation}}{{interpretation}}
-{{/interpretation}}{{tierLabel}} - {{rows}}{{#period}} - {{period}}{{/period}}
-{{#narrative}}
+{{#period}}{{period}}
+{{/period}}{{#unverified}}
+{{tierLabel}}
+{{/unverified}}{{#narrative}}
 {{narrative}}
-{{/narrative}}
-{{generated}}
+{{/narrative}}{{#tableText}}
+{{tableText}}
+{{/tableText}}{{#shownLine}}{{shownLine}}
+{{/shownLine}}
 {{#attached}}{{attached}}
 {{/attached}}{{#linkUrl}}{{linkLine}}
 {{/linkUrl}}
+{{#verified}}{{tierLabel}} - {{/verified}}{{rows}} - {{generated}}
+{{#interpretation}}{{interpretation}}
+{{/interpretation}}
 --
 {{footer}}
 {{#unsubscribeUrl}}{{unsubscribeLine}}

@@ -85,6 +85,15 @@ public interface IExportService
     /// <exception cref="ExportException">There is no file.</exception>
     async Task<ExportStart> StartAsync(ToolCall toolCall, string resultHandle, FileFormat format, bool includeChart, CancellationToken ct) =>
         new(await CreateAsync(toolCall, resultHandle, format, includeChart, ct));
+
+    /// <summary>The first rows of a stored result for the body of an email (E10 BR-DLV-E10-43), or null without any.</summary>
+    /// <param name="toolCall">The run and the language.</param>
+    /// <param name="resultHandle">A result of the same user.</param>
+    /// <param name="maxRows">Rows at most.</param>
+    /// <param name="maxColumns">Columns at most.</param>
+    /// <param name="ct">Cancels the call.</param>
+    Task<ReportPreview?> PreviewAsync(ToolCall toolCall, string resultHandle, int maxRows, int maxColumns, CancellationToken ct) =>
+        Task.FromResult<ReportPreview?>(null);
 }
 
 /// <summary>A file made, or one whose job is queued.</summary>

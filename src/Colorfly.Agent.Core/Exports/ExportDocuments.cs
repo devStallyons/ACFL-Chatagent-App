@@ -83,6 +83,54 @@ public static class ExportDocuments
         };
     }
 
+    /// <summary>
+    /// The first rows for the body of an email (E10 BR-DLV-E10-43): the cells of a docx or pdf table, with personal data
+    /// masked whatever the role may see.
+    /// </summary>
+    /// <param name="maxRows">Rows shown at most.</param>
+    /// <param name="maxColumns">Columns shown at most; the others are counted.</param>
+    public static async Task<ReportPreview> PreviewAsync(
+        RunContext run,
+        DataAnswer answer,
+        ResultReader result,
+        LanguageTexts words,
+        ReplyLanguage language,
+        int staleAfterDays,
+        DateTimeOffset now,
+        int maxRows,
+        int maxColumns,
+        CancellationToken ct)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxColumns);
+        var document = Build(run, answer, result, words, language, staleAfterDays, now, extras: null, piiUnmasked: false);
+        var shown = Math.Min(document.Columns.Count, maxColumns);
+        var figures = new bool[shown];
+        var rows = new List<IReadOnlyList<string>>();
+        await foreach (var row in document.Rows.WithCancellation(ct))
+        {
+            if (rows.Count >= maxRows)
+            {
+                break;
+            }
+
+            var cells = new string[shown];
+            for (var i = 0; i < shown; i++)
+            {
+                cells[i] = ExportText.Plain(DocumentCells.TextOf(row[i], document.Columns[i]));
+                figures[i] |= DocumentCells.IsFigure(row[i]);
+            }
+
+            rows.Add(cells);
+        }
+
+        var line = InterpretationBuilder.Build(answer, run.Caller, IndiaTime.DateOf(now), staleAfterDays, words.Interpretation, language);
+        return new(
+            ExportText.Plain(line.Text),
+            [.. document.Columns.Take(shown).Select((column, i) => new PreviewColumn(column.Header, figures[i]))],
+            rows,
+            document.Columns.Count - shown);
+    }
+
     private static DocumentFrame FrameOf(
         RunContext run, ResultReader result, NoticeTexts texts, string interpretation, string tier, ReplyLanguage language, DateTimeOffset now, DocumentExtras extras)
     {

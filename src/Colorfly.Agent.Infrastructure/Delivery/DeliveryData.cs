@@ -138,7 +138,8 @@ internal sealed class TemplateButton
 
 /// <summary>
 /// The smallest template engine that the emails need [DR-0013 is open]: <c>{{name}}</c> for a value and
-/// <c>{{#name}}…{{/name}}</c> for a part shown only when the value is not empty. Values are HTML-escaped for HTML.
+/// <c>{{#name}}…{{/name}}</c> for a part shown only when the value is not empty. Values are HTML-escaped for HTML, except
+/// those in <c>{{{name}}}</c>, which hold HTML that code has built from escaped parts.
 /// </summary>
 internal static partial class MiniTemplate
 {
@@ -147,6 +148,7 @@ internal static partial class MiniTemplate
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(values);
         var text = Section().Replace(template, match => values.GetValueOrDefault(match.Groups[1].Value) is { Length: > 0 } ? match.Groups[2].Value : "");
+        text = Raw().Replace(text, match => values.GetValueOrDefault(match.Groups[1].Value) ?? ""); // HTML that code built and escaped
         text = Value().Replace(text, match =>
         {
             var value = values.GetValueOrDefault(match.Groups[1].Value) ?? "";
@@ -157,6 +159,9 @@ internal static partial class MiniTemplate
 
     [GeneratedRegex(@"\{\{#(\w+)\}\}(.*?)\{\{/\1\}\}", RegexOptions.Singleline | RegexOptions.CultureInvariant)]
     private static partial Regex Section();
+
+    [GeneratedRegex(@"\{\{\{(\w+)\}\}\}", RegexOptions.CultureInvariant)]
+    private static partial Regex Raw();
 
     [GeneratedRegex(@"\{\{(\w+)\}\}", RegexOptions.CultureInvariant)]
     private static partial Regex Value();

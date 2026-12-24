@@ -76,7 +76,9 @@ public sealed record DeliveryRef(Guid DeliveryId, DeliveryStatus Status, string?
 /// <param name="Period">For example <c>01-Nov-2026 to 30-Nov-2026</c>.</param>
 /// <param name="Company">Display name of the tenant.</param>
 /// <param name="Narrative">The checked text of the answer; schedules have none.</param>
-public sealed record DeliveryContent(string Title, string? Interpretation, int Tier, long Rows, string? Period, string Company, string? Narrative);
+/// <param name="Preview">The first rows for the body of an email, personal data masked; null without rows.</param>
+public sealed record DeliveryContent(
+    string Title, string? Interpretation, int Tier, long Rows, string? Period, string Company, string? Narrative, Exports.ReportPreview? Preview = null);
 
 /// <summary>A tool error of <c>propose_delivery</c>, one of <see cref="DeliveryErrors"/>.</summary>
 public sealed class DeliveryException(string code, string message) : Exception(message)
@@ -105,6 +107,12 @@ public interface IScheduleUnsubscriber
 public static class EmailRules
 {
     public const long AttachMaxBytes = 5_242_880;
+
+    /// <summary>Rows of the result that the body of an email shows; the file has them all.</summary>
+    public const int PreviewRows = 10;
+
+    /// <summary>Columns that fit the body of an email on a phone.</summary>
+    public const int PreviewColumns = 6;
 
     public const string Attachment = "attachment";
     public const string Link = "link";

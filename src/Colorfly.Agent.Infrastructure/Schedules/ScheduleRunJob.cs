@@ -197,6 +197,13 @@ internal sealed partial class ScheduleRunJob(
             var forceMask = schedule.Channel == Channels.WhatsApp && !tenant.Settings.Delivery.WhatsAppAllowPii;
             var file = await exports.CreateAsync(toolCall, answer.Spec.ResultHandle!, ScheduleService.FormatOf(schedule.Format), includeChart: true, forceMask, ct);
             fileId = file.Part.FileId;
+            if (schedule.Channel == Channels.Email)
+            {
+                content = content with
+                {
+                    Preview = await exports.PreviewAsync(toolCall, answer.Spec.ResultHandle!, EmailRules.PreviewRows, EmailRules.PreviewColumns, ct),
+                };
+            }
             if (await store.GetAsync(schedule.TenantId, schedule.Id, ct) is not { Status: ScheduleStatuses.Active })
             {
                 // Stopped while the file was made: nothing is sent (E11 §8.2).
